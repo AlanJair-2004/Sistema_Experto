@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Sistema Experto – Orientación preventiva</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="contenedor">
+        <h1>Sistema Experto de Orientación Preventiva</h1>
+        <h2>Principales causas de defunción en México (INEGI 2025)</h2>
+        <p>
+            Marque los síntomas que presenta. El sistema analizará cuáles de las principales enfermedades
+            podrían estar relacionadas y le dará un nivel de riesgo para cada una.
+        </p>
+        <a href="/historial" class="boton-secundario">Ver historial de evaluaciones</a>
+
+        <form id="formularioSintomas">
+            <div id="listaSintomas">
+                <!-- Se llenará con checkboxes desde el backend (Jinja) -->
+                {% for clave, nombre in sintomas.items() %}
+                <label>
+                    <input type="checkbox" value="{{ clave }}"> {{ nombre }}
+                </label>
+                {% endfor %}
+            </div>
+            <button type="submit">Analizar síntomas</button>
+        </form>
+
+        <div id="resultado"></div>
+    </div>
+
+    <script>
+        document.getElementById("formularioSintomas").addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            const seleccionados = Array.from(
+                document.querySelectorAll("#listaSintomas input[type='checkbox']:checked")
+            ).map(cb => cb.value);
+
+            if (seleccionados.length === 0) {
+                alert("Seleccione al menos un síntoma.");
+                return;
+            }
+
+            const respuesta = await fetch("/evaluar", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ sintomas: seleccionados })
+            });
+
+            const datos = await respuesta.json();
+
+            if (datos.error) {
+                document.getElementById("resultado").innerHTML = `<p class="error">${datos.error}</p>`;
+                return;
+            }
+
+            if (datos.length === 0) {
+                document.getElementById("resultado").innerHTML = `
+                    <p>No se encontraron coincidencias con las enfermedades contempladas. Consulte a un médico si los síntomas persisten.</p>
+                `;
+                return;
+            }
+
+            // Construir la tabla de resultados
+            let html = `<h3>Posibles enfermedades relacionadas con sus síntomas</h3>`;
+            html += `<table>
+                        <thead>
+                            <tr>
+                                <th>Enfermedad</th>
+                                <th>Puntaje</th>
+                                <th>Nivel de riesgo</th>
+                                <th>Recomendación</th>
+                                <th>Síntomas detectados</th>
+                            </tr>
+                        </thead>
+                        <tbody>`;
+
+            datos.forEach(item => {
+                html += `<tr>
+                            <td><strong>${item.enfermedad_evaluada}</strong></td>
+                            <td>${item.puntaje}</td>
+                            <td>${item.nivel_riesgo}</td>
+                            <td>${item.recomendacion}</td>
+                            <td>${item.sintomas_detectados.join(", ")}</td>
+                        </tr>`;
+            });
+
+            html += `</tbody></table>
+                     <p class="advertencia">
+                         Este sistema no proporciona un diagnóstico médico definitivo. Solo es una orientación basada en estadísticas del INEGI. Consulte a un profesional de la salud.
+                     </p>`;
+
+            document.getElementById("resultado").innerHTML = html;
+        });
+    </script>
+</body>
+</html>

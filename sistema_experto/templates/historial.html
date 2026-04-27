@@ -1,0 +1,60 @@
+<!-- historial.html -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Historial de Evaluaciones</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="contenedor">
+        <h1>Historial de Evaluaciones</h1>
+        <p>Cada evaluación se guarda en una sola fila con la enfermedad más probable y las demás coincidencias.</p>
+        <a href="/" class="boton-secundario">Volver al sistema</a>
+        <button id="borrarHistorial" class="boton-peligro">Borrar todo el historial</button>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Síntomas</th>
+                    <th>Puntaje</th>
+                    <th>Nivel de riesgo</th>
+                    <th>Recomendación</th>
+                    <th>Enfermedad principal</th>
+                    <th>Otras enfermedades posibles</th>
+                    <th>Fecha</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for registro in registros %}
+                <tr>
+                    <td>{{ registro.id }}</td>
+                    <td>{{ registro.sintomas }}</td>
+                    <td>{{ registro.puntaje }}</td>
+                    <td>{{ registro.nivel_riesgo }}</td>
+                    <td>{{ registro.recomendacion }}</td>
+                    <td><strong>{{ registro.enfermedad_principal }}</strong></td>
+                    <td>{{ registro.enfermedades_posibles }}</td>
+                    <td>{{ registro.fecha }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% if registros|length == 0 %}
+            <p>No hay evaluaciones registradas todavía.</p>
+        {% endif %}
+    </div>
+
+    <script>
+        document.getElementById("borrarHistorial").addEventListener("click", async function() {
+            if (!confirm("¿Está seguro de eliminar todo el historial? Esta acción no se puede deshacer.")) return;
+            const respuesta = await fetch("/borrar_historial", { method: "POST" });
+            const datos = await respuesta.json();
+            if (datos.mensaje) alert(datos.mensaje);
+            else alert("Error: " + (datos.error || "No se pudo borrar"));
+            location.reload();
+        });
+    </script>
+</body>
+</html>

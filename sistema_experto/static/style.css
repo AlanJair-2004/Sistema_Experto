@@ -1,0 +1,151 @@
+/* style.css (igual que antes pero con pequeñas mejoras) */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f4f7fa;
+    margin: 0;
+    padding: 20px;
+}
+
+.contenedor {
+    max-width: 800px;
+    margin: 30px auto;
+    background-color: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+}
+
+h1 { text-align: center; color: #1a3c6e; margin-top: 0; }
+h2 { text-align: center; color: #555; font-size: 18px; font-weight: normal; }
+
+label {
+    display: block;
+    margin: 12px 0;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+input[type="checkbox"] {
+    margin-right: 10px;
+    transform: scale(1.2);
+}
+
+button {
+    width: 100%;
+    margin-top: 20px;
+    padding: 12px;
+    background-color: #1a3c6e;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+button:hover { background-color: #12305a; }
+
+#resultado { margin-top: 25px; }
+
+#resultado table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+#resultado th {
+    background-color: #1a3c6e;
+    color: white;
+    padding: 10px;
+    text-align: left;
+}
+
+#resultado td {
+    border: 1px solid #ddd;
+    padding: 10px;
+    vertical-align: top;
+}
+
+#resultado tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+.advertencia {
+    background-color: #fff3cd;
+    padding: 12px;
+    border-radius: 6px;
+    color: #856404;
+    margin-top: 20px;
+}
+
+.boton-secundario {
+    display: inline-block;
+    margin-bottom: 20px;
+    padding: 10px 15px;
+    background-color: #6c757d;
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+}
+
+.boton-secundario:hover { background-color: #565e64; }
+
+
+table.misma-tabla {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+.boton-peligro {
+    background-color: #c9302c;
+    margin-top: 10px;
+}
+.boton-peligro:hover {
+    background-color: #a52724;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    font-size: 14px;
+    table-layout: fixed;          
+    word-wrap: break-word;        
+    overflow-wrap: break-word;    
+}
+
+th {
+    background-color: #1a3c6e;
+    color: white;
+    padding: 8px 6px;             
+    text-align: left;
+    white-space: nowrap;          
+    font-size: 13px;
+    overflow: hidden;
+    text-overflow: ellipsis;      
+}
+
+td {
+    border: 1px solid #ddd;
+    padding: 8px 6px;
+    vertical-align: top;
+    overflow-wrap: break-word;
+    word-break: break-word;
+    font-size: 13px;
+}
+
+/* Ajuste personalizado de anchos para las 8 columnas */
+th:nth-child(1), td:nth-child(1) { width: 4%;  } /* ID */
+th:nth-child(2), td:nth-child(2) { width: 14%; } /* Síntomas */
+th:nth-child(3), td:nth-child(3) { width: 6%;  } /* Puntaje */
+th:nth-child(4), td:nth-child(4) { width: 10%; } /* Nivel riesgo */
+th:nth-child(5), td:nth-child(5) { width: 14%; } /* Recomendación */
+th:nth-child(6), td:nth-child(6) { width: 14%; } /* Enfermedad principal */
+th:nth-child(7), td:nth-child(7) { width: 24%; } /* Otras enfermedades posibles (más ancha) */
+th:nth-child(8), td:nth-child(8) { width: 14%; } /* Fecha */
+
+th.misma-tabla { background-color: #1a3c6e; color: white; padding: 10px; }
+td.misma-tabla { border: 1px solid #ddd; padding: 10px; }
