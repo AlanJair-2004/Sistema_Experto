@@ -2,7 +2,8 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Inicio - Sistema Experto</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inicio — SaludDetect</title>
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
@@ -11,50 +12,142 @@
 
     <!-- SIDEBAR -->
     <div class="sidebar">
-        <h2>SaludDetect</h2>
-        <a href="/">Inicio</a>
-        <a href="/evaluacion">Evaluación</a>
-        <a href="/historial">Historial</a>
+        <div class="sidebar-brand">Salud<span>Detect</span></div>
+        <nav class="sidebar-nav">
+            <a href="/" class="active">
+                <span class="nav-icon">🏠</span> Inicio
+            </a>
+            <a href="/evaluacion">
+                <span class="nav-icon">🩺</span> Evaluación
+            </a>
+            <a href="/historial">
+                <span class="nav-icon">📋</span> Historial
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            Solo orientación preventiva.<br>No sustituye diagnóstico médico.
+        </div>
     </div>
 
     <!-- CONTENIDO -->
     <div class="main">
         <div class="contenedor">
 
-            <h1>Bienvenido a SaludDetect</h1>
-            <p>
-                Sistema experto basado en síntomas para orientar sobre posibles enfermedades
-                comunes en México.
-            </p>
-
-            <!-- TARJETAS -->
-            <div class="grid">
-
-                <div class="card">
-                    <h3>🧠 Evaluación inteligente</h3>
-                    <p>Analiza tus síntomas y detecta posibles enfermedades.</p>
-                    <a href="/evaluacion" class="boton">Iniciar evaluación</a>
+            <!-- HERO -->
+            <div class="hero">
+                <div class="hero-inner">
+                    <div class="hero-tag">✦ Sistema Experto Médico</div>
+                    <h1>Detecta síntomas<br>antes de que sea <em>tarde</em></h1>
+                    <p>Orientación médica preventiva basada en inteligencia artificial. Selecciona tus síntomas y obtén un análisis de riesgo en segundos.</p>
+                    <div class="hero-cta">
+                        <a href="/evaluacion" class="boton">🩺 Iniciar evaluación</a>
+                        <a href="/historial" class="boton-secundario">Ver historial</a>
+                    </div>
                 </div>
-
-                <div class="card">
-                    <h3>📊 Historial</h3>
-                    <p>Consulta evaluaciones anteriores guardadas.</p>
-                    <a href="/historial" class="boton-secundario">Ver historial</a>
-                </div>
-
-                <div class="card">
-                    <h3>⚠️ Importante</h3>
-                    <p>Este sistema es solo de orientación preventiva.</p>
-                </div>
-
             </div>
 
-            <!-- INFO EXTRA -->
+            <!-- STATS -->
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="stat-icon blue">🦠</div>
+                    <div class="stat-info">
+                        <div class="stat-value">8</div>
+                        <div class="stat-label">Enfermedades cubiertas</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green">🩻</div>
+                    <div class="stat-info">
+                        <div class="stat-value">37</div>
+                        <div class="stat-label">Síntomas evaluados</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon amber">⚡</div>
+                    <div class="stat-info">
+                        <div class="stat-value">&lt;1s</div>
+                        <div class="stat-label">Tiempo de respuesta</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon red">📊</div>
+                    <div class="stat-info">
+                        <div class="stat-value">3</div>
+                        <div class="stat-label">Niveles de riesgo</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FEATURE CARDS -->
+            <div class="feature-cards">
+                <div class="feature-card">
+                    <div class="fc-icon">🧠</div>
+                    <h3>Evaluación inteligente</h3>
+                    <p>Nuestro motor de inferencia analiza tus síntomas y los compara contra nuestra base de conocimiento médico.</p>
+                    <a href="/evaluacion">Comenzar →</a>
+                </div>
+
+                <div class="feature-card">
+                    <div class="fc-icon">📊</div>
+                    <h3>Historial completo</h3>
+                    <p>Guarda y consulta todas tus evaluaciones anteriores con fecha, síntomas, puntaje y diagnóstico.</p>
+                    <a href="/historial">Ver historial →</a>
+                </div>
+
+                <div class="feature-card">
+                    <div class="fc-icon">🎯</div>
+                    <h3>Múltiples diagnósticos</h3>
+                    <p>Además del diagnóstico principal, recibes una lista completa de enfermedades posibles ordenadas por probabilidad.</p>
+                    <a href="/evaluacion">Evaluar ahora →</a>
+                </div>
+            </div>
+
+            <!-- ENFERMEDADES CUBIERTAS -->
+            <div class="card">
+                <h3>Enfermedades en la base de conocimiento</h3>
+                <div class="disease-grid" style="margin-top: 14px;">
+                    <div class="disease-tag">🫀 Enf. del corazón</div>
+                    <div class="disease-tag">🩸 Diabetes mellitus</div>
+                    <div class="disease-tag">🧬 Tumores malignos</div>
+                    <div class="disease-tag">🫁 Influenza y neumonía</div>
+                    <div class="disease-tag">🫀 EPOC</div>
+                    <div class="disease-tag">🧠 Enf. cerebrovasculares</div>
+                    <div class="disease-tag">🫀 Insuficiencia renal</div>
+                    <div class="disease-tag">🟡 Enf. del hígado</div>
+                </div>
+            </div>
+
+            <!-- CÓMO FUNCIONA -->
             <div class="card">
                 <h3>¿Cómo funciona?</h3>
-                <p>
-                    Seleccionas síntomas → el sistema evalúa → te da un nivel de riesgo.
-                </p>
+                <div style="display: flex; gap: 30px; margin-top: 16px; flex-wrap: wrap;">
+                    <div style="flex: 1; min-width: 160px;">
+                        <div style="font-size: 28px; margin-bottom: 8px;">1️⃣</div>
+                        <strong style="font-size: 14px; color: var(--navy);">Selecciona síntomas</strong>
+                        <p style="font-size: 13px; color: var(--text-muted); margin: 4px 0 0;">Elige de 37 síntomas predefinidos los que estás experimentando.</p>
+                    </div>
+                    <div style="flex: 1; min-width: 160px;">
+                        <div style="font-size: 28px; margin-bottom: 8px;">2️⃣</div>
+                        <strong style="font-size: 14px; color: var(--navy);">El motor evalúa</strong>
+                        <p style="font-size: 13px; color: var(--text-muted); margin: 4px 0 0;">El sistema asigna pesos a cada síntoma y calcula un puntaje por enfermedad.</p>
+                    </div>
+                    <div style="flex: 1; min-width: 160px;">
+                        <div style="font-size: 28px; margin-bottom: 8px;">3️⃣</div>
+                        <strong style="font-size: 14px; color: var(--navy);">Obtén tu resultado</strong>
+                        <p style="font-size: 13px; color: var(--text-muted); margin: 4px 0 0;">Recibes nivel de riesgo, recomendación y lista de posibles enfermedades.</p>
+                    </div>
+                    <div style="flex: 1; min-width: 160px;">
+                        <div style="font-size: 28px; margin-bottom: 8px;">4️⃣</div>
+                        <strong style="font-size: 14px; color: var(--navy);">Queda guardado</strong>
+                        <p style="font-size: 13px; color: var(--text-muted); margin: 4px 0 0;">Cada evaluación se guarda en la base de datos para consulta posterior.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DISCLAIMER -->
+            <div class="disclaimer-banner">
+                <span class="disc-icon">⚠️</span>
+                <span><strong>Aviso importante:</strong> Este sistema es únicamente de orientación preventiva. No sustituye una consulta médica profesional. Si presentas síntomas graves, acude inmediatamente a urgencias.</span>
             </div>
 
         </div>

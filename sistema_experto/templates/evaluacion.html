@@ -2,7 +2,8 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Evaluación - Sistema Experto</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación — SaludDetect</title>
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
@@ -11,74 +12,82 @@
 
     <!-- SIDEBAR -->
     <div class="sidebar">
-        <h2>SaludDetect</h2>
-        <a href="/">Inicio</a>
-        <a href="/">Evaluación</a>
-        <a href="/historial">Historial</a>
+        <div class="sidebar-brand">Salud<span>Detect</span></div>
+        <nav class="sidebar-nav">
+            <a href="/">
+                <span class="nav-icon">🏠</span> Inicio
+            </a>
+            <!-- BUG 2 CORREGIDO: href="/evaluacion" en vez de "/" -->
+            <a href="/evaluacion" class="active">
+                <span class="nav-icon">🩺</span> Evaluación
+            </a>
+            <a href="/historial">
+                <span class="nav-icon">📋</span> Historial
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            Solo orientación preventiva.<br>No sustituye diagnóstico médico.
+        </div>
     </div>
 
     <!-- CONTENIDO -->
     <div class="main">
-
-    <div class="contenedor">
-
-        <!-- EDAD -->
-        <div class="card edad-card">
-
-            <h2>Selecciona tu edad</h2>
-
-            <div class="edad-numero">
-                <span id="edadTexto">25 años</span>
-            </div>
-
-            <input 
-                type="range"
-                min="1"
-                max="100"
-                value="25"
-                id="edadRange"
-                title="Selecciona tu edad"
-                class="slider-edad"
-            >
-
-        </div>
-
-        <!-- SINTOMAS -->
-        <div class="card">
+        <div class="contenedor">
 
             <h1>Evaluación de Síntomas</h1>
+            <p class="page-subtitle">Selecciona todos los síntomas que estás presentando y presiona <strong>Analizar</strong>.</p>
 
-            <div id="listaSintomas" class="duo-grid">
+            <!-- BUG 1 CORREGIDO: <form> envuelve correctamente todo el contenido,
+                 el botón está DENTRO del form, no fuera del .contenedor -->
+            <form id="formularioSintomas">
 
-                {% for clave, nombre in sintomas.items() %}
-
-                <label class="duo-card">
-
-                    <input type="checkbox" value="{{ clave }}">
-
-                    <div class="duo-contenido">
-
-                        <div class="duo-icono">🩺</div>
-
-                        <div class="duo-texto">
-                            {{ nombre }}
-                        </div>
-
+                <!-- EDAD -->
+                <div class="card edad-card">
+                    <div class="edad-numero">
+                        <span id="edadTexto">25</span>
+                        <small>años</small>
                     </div>
+                    <div class="slider-wrap">
+                        <label style="font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:10px;">Selecciona tu edad</label>
+                        <input
+                            type="range"
+                            min="1"
+                            max="100"
+                            value="25"
+                            id="edadRange"
+                            class="slider-edad"
+                            title="Selecciona tu edad"
+                        >
+                    </div>
+                </div>
 
-                </label>
+                <!-- SÍNTOMAS -->
+                <div class="card">
+                    <h2 style="margin-bottom:4px;">Síntomas</h2>
+                    <p class="sintomas-counter">
+                        <span id="contadorSintomas">0</span> síntomas seleccionados
+                    </p>
 
-                {% endfor %}
+                    <div id="listaSintomas" class="duo-grid">
+                        {% for clave, nombre in sintomas.items() %}
+                        <label class="duo-card">
+                            <input type="checkbox" value="{{ clave }}">
+                            <div class="duo-contenido">
+                                <div class="duo-icono">🩺</div>
+                                <div class="duo-texto">{{ nombre }}</div>
+                            </div>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
 
-            </div>
+                <!-- BOTÓN (DENTRO del form y del flujo del documento) -->
+                <div class="evaluar-btn-wrap">
+                    <button type="submit">
+                        🔍 Analizar síntomas
+                    </button>
+                </div>
 
-        </div>
-
-    </div>
-
-</div>
-
-                <button type="submit">Analizar síntomas</button>
             </form>
 
         </div>
@@ -87,56 +96,66 @@
 </div>
 
 <script>
-document.getElementById("formularioSintomas").addEventListener("submit", async function(event) {
+// ---- Contador de síntomas ----
+const counter = document.getElementById('contadorSintomas');
+
+document.getElementById('listaSintomas').addEventListener('change', () => {
+    const total = document.querySelectorAll('#listaSintomas input:checked').length;
+    counter.textContent = total;
+});
+
+// ---- Submit ----
+document.getElementById('formularioSintomas').addEventListener('submit', async function(event) {
     event.preventDefault();
 
     const seleccionados = Array.from(
-        document.querySelectorAll("#listaSintomas input:checked")
+        document.querySelectorAll('#listaSintomas input:checked')
     ).map(cb => cb.value);
 
     if (seleccionados.length === 0) {
-        alert("Selecciona al menos un síntoma.");
+        alert('Selecciona al menos un síntoma para continuar.');
         return;
     }
 
-    const respuesta = await fetch("/evaluar", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sintomas: seleccionados })
-    });
+    const btn = this.querySelector('button[type="submit"]');
+    btn.textContent = '⏳ Analizando...';
+    btn.disabled = true;
 
-    const datos = await respuesta.json();
+    try {
+        const respuesta = await fetch('/evaluar', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sintomas: seleccionados })
+        });
 
-    if (datos.ok) {
-        window.location.href = "/resultado";
-    } else {
-        alert(datos.error || "Error al evaluar");
+        const datos = await respuesta.json();
+
+        if (datos.ok) {
+            window.location.href = '/resultado';
+        } else {
+            alert(datos.error || 'Error al evaluar');
+            btn.textContent = '🔍 Analizar síntomas';
+            btn.disabled = false;
+        }
+    } catch (err) {
+        alert('Error de conexión. Verifica que el servidor esté activo.');
+        btn.textContent = '🔍 Analizar síntomas';
+        btn.disabled = false;
     }
 });
 
-const slider = document.getElementById("edadRange");
-const texto = document.getElementById("edadTexto");
+// ---- Slider de edad ----
+const slider = document.getElementById('edadRange');
+const texto  = document.getElementById('edadTexto');
 
 function actualizarSlider() {
-
-    texto.innerText = slider.value + " años";
-
-    const porcentaje =
-        ((slider.value - slider.min) /
-        (slider.max - slider.min)) * 100;
-
-    slider.style.background =
-        `linear-gradient(
-            90deg,
-            #58cc02 ${porcentaje}%,
-            #2d3b45 ${porcentaje}%
-        )`;
+    texto.textContent = slider.value;
+    const pct = ((slider.value - slider.min) / (slider.max - slider.min)) * 100;
+    slider.style.background = `linear-gradient(90deg, var(--blue) ${pct}%, var(--border) ${pct}%)`;
 }
 
-slider.addEventListener("input", actualizarSlider);
-
+slider.addEventListener('input', actualizarSlider);
 actualizarSlider();
-
 </script>
 
 </body>
