@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Evaluación - Sistema Experto</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <h2>SaludDetect</h2>
+        <a href="/">Inicio</a>
+        <a href="/">Evaluación</a>
+        <a href="/historial">Historial</a>
+    </div>
+
+    <!-- CONTENIDO -->
+    <div class="main">
+
+    <div class="contenedor">
+
+        <!-- EDAD -->
+        <div class="card edad-card">
+
+            <h2>Selecciona tu edad</h2>
+
+            <div class="edad-numero">
+                <span id="edadTexto">25 años</span>
+            </div>
+
+            <input 
+                type="range"
+                min="1"
+                max="100"
+                value="25"
+                id="edadRange"
+                title="Selecciona tu edad"
+                class="slider-edad"
+            >
+
+        </div>
+
+        <!-- SINTOMAS -->
+        <div class="card">
+
+            <h1>Evaluación de Síntomas</h1>
+
+            <div id="listaSintomas" class="duo-grid">
+
+                {% for clave, nombre in sintomas.items() %}
+
+                <label class="duo-card">
+
+                    <input type="checkbox" value="{{ clave }}">
+
+                    <div class="duo-contenido">
+
+                        <div class="duo-icono">🩺</div>
+
+                        <div class="duo-texto">
+                            {{ nombre }}
+                        </div>
+
+                    </div>
+
+                </label>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+                <button type="submit">Analizar síntomas</button>
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+<script>
+document.getElementById("formularioSintomas").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const seleccionados = Array.from(
+        document.querySelectorAll("#listaSintomas input:checked")
+    ).map(cb => cb.value);
+
+    if (seleccionados.length === 0) {
+        alert("Selecciona al menos un síntoma.");
+        return;
+    }
+
+    const respuesta = await fetch("/evaluar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sintomas: seleccionados })
+    });
+
+    const datos = await respuesta.json();
+
+    if (datos.ok) {
+        window.location.href = "/resultado";
+    } else {
+        alert(datos.error || "Error al evaluar");
+    }
+});
+
+const slider = document.getElementById("edadRange");
+const texto = document.getElementById("edadTexto");
+
+function actualizarSlider() {
+
+    texto.innerText = slider.value + " años";
+
+    const porcentaje =
+        ((slider.value - slider.min) /
+        (slider.max - slider.min)) * 100;
+
+    slider.style.background =
+        `linear-gradient(
+            90deg,
+            #58cc02 ${porcentaje}%,
+            #2d3b45 ${porcentaje}%
+        )`;
+}
+
+slider.addEventListener("input", actualizarSlider);
+
+actualizarSlider();
+
+</script>
+
+</body>
+</html>

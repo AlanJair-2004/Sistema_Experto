@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Resultado</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <h2>SaludDetect</h2>
+        <a href="/">Inicio</a>
+        <a href="/">Evaluación</a>
+        <a href="/historial">Historial</a>
+    </div>
+
+    <!-- CONTENIDO -->
+    <div class="main">
+        <div class="contenedor">
+
+            <h1>Resultado de Evaluación</h1>
+
+            <!-- RESULTADO PRINCIPAL -->
+            <div class="card resultado-principal">
+                <h2>Enfermedad más probable</h2>
+                <p class="destacado">{{ resultado.enfermedad_evaluada }}</p>
+            </div>
+
+            <!-- GRID -->
+            <div class="grid">
+
+                <div class="card">
+                    <h3>Puntaje</h3>
+                    <p>{{ resultado.puntaje }}</p>
+                </div>
+
+                <div class="card">
+                    <h3>Nivel de riesgo</h3>
+                    <p class="
+                        {% if resultado.nivel_riesgo == 'Alto' %}riesgo-alto
+                        {% elif resultado.nivel_riesgo == 'Medio' %}riesgo-medio
+                        {% else %}riesgo-bajo{% endif %}
+                    ">
+                        {{ resultado.nivel_riesgo }}
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- RECOMENDACIÓN -->
+            <div class="card">
+                <h3>Recomendación</h3>
+                <p>{{ resultado.recomendacion }}</p>
+            </div>
+
+            <!-- SÍNTOMAS -->
+            <div class="card">
+                <h3>Síntomas detectados</h3>
+                <p>{{ resultado.sintomas_detectados | join(", ") }}</p>
+            </div>
+
+            <!-- BOTONES -->
+            <div class="acciones">
+                <a href="/" class="boton">Nueva evaluación</a>
+                <a href="/historial" class="boton-secundario">Ver historial</a>
+            </div>
+
+            <!-- DISCLAIMER -->
+            <div class="advertencia">
+                Este sistema no sustituye un diagnóstico médico profesional.
+            </div>
+
+            <div class="card">
+             <h3>Otras enfermedades posibles</h3>
+
+              <div class="grid-enfermedades">
+                 {% for enf in resultado.otras_enfermedades %}
+                 <div class="card-enfermedad">
+                 <h4>{{ enf.nombre }}</h4>
+                 <p><strong>Puntaje:</strong> {{ enf.puntaje }}</p>
+                  <p class="
+                {% if enf.nivel_riesgo == 'Alto' %}riesgo-alto
+                {% elif enf.nivel_riesgo == 'Medio' %}riesgo-medio
+                {% else %}riesgo-bajo{% endif %}
+                  ">
+                 {{ enf.nivel_riesgo }}
+                 </p>
+                  </div>
+                   {% endfor %}
+                   </div>
+                    </div>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

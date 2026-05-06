@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Historial</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <h2>SaludDetect</h2>
+        <a href="/">Inicio</a>
+        <a href="/">Evaluación</a>
+        <a href="/historial">Historial</a>
+    </div>
+
+    <!-- CONTENIDO -->
+    <div class="main">
+        <div class="contenedor">
+
+            <h1>Historial de Evaluaciones</h1>
+
+            <button id="borrarHistorial" class="boton-peligro">
+                Borrar historial
+            </button>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Síntomas</th>
+                            <th>Puntaje</th>
+                            <th>Riesgo</th>
+                            <th>Recomendación</th>
+                            <th>Enfermedad</th>
+                            <th>Otras</th>
+                            <th>Fecha</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for registro in registros %}
+                        <tr>
+                            <td>{{ registro.id }}</td>
+                            <td>{{ registro.sintomas }}</td>
+                            <td>{{ registro.puntaje }}</td>
+                            <td>{{ registro.nivel_riesgo }}</td>
+                            <td>{{ registro.recomendacion }}</td>
+                            <td><strong>{{ registro.enfermedad_principal }}</strong></td>
+                            <td>{{ registro.enfermedades_posibles }}</td>
+                            <td>{{ registro.fecha }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if registros|length == 0 %}
+                <p>No hay evaluaciones registradas.</p>
+            {% endif %}
+
+        </div>
+    </div>
+
+</div>
+
+<script>
+document.getElementById("borrarHistorial").addEventListener("click", async function() {
+    if (!confirm("¿Eliminar todo el historial?")) return;
+
+    const respuesta = await fetch("/borrar_historial", { method: "POST" });
+    const datos = await respuesta.json();
+
+    alert(datos.mensaje || datos.error);
+    location.reload();
+});
+</script>
+
+</body>
+</html>
