@@ -5,8 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Resultado — SaludDetect</title>
     <link rel="stylesheet" href="/static/style.css">
+    <script src="/static/nav-movil.js" defer></script>
+    <script src="/static/ui.js" defer></script>
 </head>
 <body>
+    
+<button type="button" class="menu-toggle" id="menuToggle" aria-label="Abrir o cerrar menú">
+    ☰
+</button>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
 
 <div class="layout">
 
@@ -25,6 +33,22 @@
                 <span class="nav-icon">📋</span> Historial
             </a>
         </nav>
+
+        {% if usuario_actual %}
+        <div class="user-card">
+            <div class="user-avatar">{{ nombre_actual[0]|upper }}</div>
+            <div class="user-info">
+                <div class="user-name">{{ nombre_actual }}</div>
+                <div class="user-role">
+                    {% if usuario_actual == 'invitado' %}Sesión invitada{% else %}@{{ usuario_actual }}{% endif %}
+                </div>
+            </div>
+        </div>
+        <a href="/logout" class="logout-link">
+            <span class="nav-icon">🚪</span> Cerrar sesión
+        </a>
+        {% endif %}
+
         <div class="sidebar-footer">
             Solo orientación preventiva.<br>No sustituye diagnóstico médico.
         </div>
@@ -34,11 +58,10 @@
     <div class="main">
         <div class="contenedor">
 
-            <h1>Resultado de Evaluación</h1>
-            <p class="page-subtitle">Análisis basado en los síntomas seleccionados.</p>
+            <h1 class="sd-anim">Resultado de evaluación</h1>
+            <p class="page-subtitle sd-anim">Análisis basado en los síntomas seleccionados.</p>
 
-            <!-- RESULTADO PRINCIPAL -->
-            <div class="resultado-hero">
+            <div class="resultado-hero sd-anim">
                 <h2>Enfermedad más probable</h2>
                 <div class="enfermedad-nombre">{{ resultado.enfermedad_evaluada }}</div>
                 <div class="resultado-badges">
@@ -53,19 +76,27 @@
                         {{ resultado.nivel_riesgo }}
                     </span>
                 </div>
+
+                <div class="puntaje-barra" aria-label="Nivel de puntaje">
+                    <div class="puntaje-barra__fill" id="puntajeFill" data-puntaje="{{ resultado.puntaje }}"></div>
+                </div>
+                <div class="puntaje-meta">
+                    <span>Bajo</span>
+                    <span>Moderado</span>
+                    <span>Alto</span>
+                </div>
             </div>
 
-            <!-- INFO GRID -->
-            <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 18px;">
+            <div class="grid resultado-dos-col sd-anim">
 
                 <div class="card">
                     <h3>💊 Recomendación</h3>
-                    <p style="font-size: 15px; color: var(--text); margin: 0;">{{ resultado.recomendacion }}</p>
+                    <p class="resultado-recomendacion">{{ resultado.recomendacion }}</p>
                 </div>
 
                 <div class="card">
                     <h3>🩺 Síntomas detectados</h3>
-                    <div style="margin-top: 8px;">
+                    <div class="sintomas-pill-wrap">
                         {% for s in resultado.sintomas_detectados %}
                         <span class="sintoma-pill">{{ s }}</span>
                         {% endfor %}
@@ -74,17 +105,15 @@
 
             </div>
 
-            <!-- OTRAS ENFERMEDADES POSIBLES -->
             {% if resultado.otras_enfermedades %}
-            <div class="card">
+            <div class="card sd-anim">
                 <h3>🔎 Otras enfermedades posibles</h3>
-                <p style="font-size: 13px; color: var(--text-muted); margin: 2px 0 16px;">
+                <p class="otras-enf-hint">
                     Ordenadas por probabilidad descendente.
                 </p>
                 <div class="grid-enfermedades">
                     {% for enf in resultado.otras_enfermedades %}
                     <div class="card-enfermedad">
-                        <!-- BUG 3 CORREGIDO: enf.enfermedad_evaluada en vez de enf.nombre -->
                         <h4>{{ enf.enfermedad_evaluada }}</h4>
                         <p><strong>Puntaje:</strong> {{ enf.puntaje }}</p>
                         <p class="
@@ -98,13 +127,11 @@
             </div>
             {% endif %}
 
-            <!-- DISCLAIMER -->
-            <div class="advertencia">
+            <div class="advertencia sd-anim">
                 ⚠️ Este sistema no sustituye un diagnóstico médico profesional. Consulta siempre a un médico.
             </div>
 
-            <!-- ACCIONES -->
-            <div class="acciones">
+            <div class="acciones sd-anim">
                 <a href="/evaluacion" class="boton">🔄 Nueva evaluación</a>
                 <a href="/historial" class="boton-secundario">📋 Ver historial</a>
             </div>
@@ -114,5 +141,17 @@
 
 </div>
 
+<a href="/evaluacion" class="fab" aria-label="Nueva evaluación">
+    🔄 Nueva
+</a>
+
+<script>
+(function () {
+    const fill = document.getElementById('puntajeFill');
+    if (!fill) return;
+    const v = Math.max(0, Math.min(100, Number(fill.dataset.puntaje) || 0));
+    requestAnimationFrame(() => { fill.style.width = v + '%'; });
+})();
+</script>
 </body>
 </html>

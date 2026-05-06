@@ -2,33 +2,105 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Historial</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historial — SaludDetect</title>
     <link rel="stylesheet" href="/static/style.css">
+    <script src="/static/nav-movil.js" defer></script>
+    <script src="/static/ui.js" defer></script>
 </head>
 <body>
 
+<button type="button" class="menu-toggle" id="menuToggle" aria-label="Abrir menú">
+    ☰
+</button>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
 <div class="layout">
 
-    <!-- SIDEBAR -->
     <div class="sidebar">
-        <h2>SaludDetect</h2>
-        <a href="/">Inicio</a>
-        <a href="/">Evaluación</a>
-        <a href="/historial">Historial</a>
+        <div class="sidebar-brand">Salud<span>Detect</span></div>
+
+        <nav class="sidebar-nav">
+            <a href="/">
+                <span class="nav-icon">🏠</span> Inicio
+            </a>
+            <a href="/evaluacion">
+                <span class="nav-icon">🩺</span> Evaluación
+            </a>
+            <a href="/historial" class="active">
+                <span class="nav-icon">📋</span> Historial
+            </a>
+        </nav>
+
+        {% if usuario_actual %}
+        <div class="user-card">
+            <div class="user-avatar">{{ nombre_actual[0]|upper }}</div>
+            <div class="user-info">
+                <div class="user-name">{{ nombre_actual }}</div>
+                <div class="user-role">
+                    {% if usuario_actual == 'invitado' %}Sesión invitada{% else %}@{{ usuario_actual }}{% endif %}
+                </div>
+            </div>
+        </div>
+        <a href="/logout" class="logout-link">
+            <span class="nav-icon">🚪</span> Cerrar sesión
+        </a>
+        {% endif %}
+
+        <div class="sidebar-footer">
+            Solo orientación preventiva.<br>No sustituye diagnóstico médico.
+        </div>
     </div>
 
-    <!-- CONTENIDO -->
     <div class="main">
         <div class="contenedor">
 
-            <h1>Historial de Evaluaciones</h1>
+            {% if usuario_actual %}
+            <div class="top-bar sd-anim">
+                <div class="greeting">
+                    <span class="greet-emoji">📋</span>
+                    <span>Historial de <strong>{{ nombre_actual }}</strong></span>
+                </div>
+                {% if usuario_actual == 'invitado' %}
+                <a href="/login" class="boton-secundario top-login-btn">🔐 Iniciar sesión</a>
+                {% else %}
+                <span class="status-badge">
+                    <span class="status-dot"></span> Sesión activa
+                </span>
+                {% endif %}
+            </div>
+            {% endif %}
 
-            <button id="borrarHistorial" class="boton-peligro">
-                Borrar historial
-            </button>
+            <div class="tabla-actions sd-anim">
+                <h1 class="historial-titulo">Historial de evaluaciones</h1>
+                <button type="button" id="borrarHistorial" class="boton-peligro historial-borrar-btn">
+                    🗑️ Borrar historial
+                </button>
+            </div>
 
-            <div class="table-container">
-                <table>
+            {% if registros|length == 0 %}
+            <div class="empty-state sd-anim">
+                <div class="empty-icon">📭</div>
+                <p>No hay evaluaciones registradas todavía.</p>
+                <a href="/evaluacion" class="boton" style="margin-top: 14px;">🩺 Hacer mi primera evaluación</a>
+            </div>
+            {% else %}
+
+            <div class="historial-toolbar sd-anim">
+                <label class="historial-search">
+                    <input type="search" id="busquedaHistorial" placeholder="Buscar por síntoma, enfermedad o riesgo…" aria-label="Buscar en el historial">
+                </label>
+                <select id="ordenHistorial" class="historial-sort" aria-label="Ordenar historial">
+                    <option value="reciente">Más reciente primero</option>
+                    <option value="antiguo">Más antiguo primero</option>
+                    <option value="puntaje-desc">Puntaje (mayor)</option>
+                    <option value="puntaje-asc">Puntaje (menor)</option>
+                </select>
+            </div>
+
+            <div class="table-container table-historial sd-anim">
+                <table class="historial-table">
                     <thead>
                         <tr>
                             <th>ID</th>
@@ -41,25 +113,23 @@
                             <th>Fecha</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody id="historialTbody">
                         {% for registro in registros %}
-                        <tr>
-                            <td>{{ registro.id }}</td>
-                            <td>{{ registro.sintomas }}</td>
-                            <td>{{ registro.puntaje }}</td>
-                            <td>{{ registro.nivel_riesgo }}</td>
-                            <td>{{ registro.recomendacion }}</td>
-                            <td><strong>{{ registro.enfermedad_principal }}</strong></td>
-                            <td>{{ registro.enfermedades_posibles }}</td>
-                            <td>{{ registro.fecha }}</td>
+                        <tr data-fecha="{{ registro.fecha }}" data-puntaje="{{ registro.puntaje }}">
+                            <td data-label="ID">{{ registro.id }}</td>
+                            <td data-label="Síntomas">{{ registro.sintomas }}</td>
+                            <td data-label="Puntaje">{{ registro.puntaje }}</td>
+                            <td data-label="Riesgo">{{ registro.nivel_riesgo }}</td>
+                            <td data-label="Recomendación">{{ registro.recomendacion }}</td>
+                            <td data-label="Enfermedad"><strong>{{ registro.enfermedad_principal }}</strong></td>
+                            <td data-label="Otras">{{ registro.enfermedades_posibles }}</td>
+                            <td data-label="Fecha">{{ registro.fecha }}</td>
                         </tr>
                         {% endfor %}
                     </tbody>
                 </table>
             </div>
 
-            {% if registros|length == 0 %}
-                <p>No hay evaluaciones registradas.</p>
             {% endif %}
 
         </div>
@@ -67,16 +137,82 @@
 
 </div>
 
+<a href="/evaluacion" class="fab" aria-label="Nueva evaluación">
+    🩺 Nueva
+</a>
+
 <script>
-document.getElementById("borrarHistorial").addEventListener("click", async function() {
-    if (!confirm("¿Eliminar todo el historial?")) return;
+const btnBorrar = document.getElementById("borrarHistorial");
+if (btnBorrar) {
+    btnBorrar.addEventListener("click", async function () {
+        const ok = await SDUI.confirm({
+            title: 'Borrar historial',
+            message: 'Vas a eliminar todas las evaluaciones guardadas. Esta acción no se puede deshacer.',
+            ok: 'Sí, borrar',
+            cancel: 'Cancelar',
+            danger: true,
+        });
+        if (!ok) return;
 
-    const respuesta = await fetch("/borrar_historial", { method: "POST" });
-    const datos = await respuesta.json();
+        const original = btnBorrar.innerHTML;
+        btnBorrar.innerHTML = SDUI.spinnerHTML('Borrando…');
+        btnBorrar.disabled = true;
 
-    alert(datos.mensaje || datos.error);
-    location.reload();
-});
+        try {
+            const respuesta = await fetch("/borrar_historial", { method: "POST" });
+            const datos = await respuesta.json();
+
+            if (respuesta.ok) {
+                SDUI.toast(datos.mensaje || 'Historial eliminado.', { type: 'success' });
+                setTimeout(() => location.reload(), 600);
+            } else {
+                SDUI.toast(datos.error || 'No se pudo borrar el historial.', { type: 'error' });
+                btnBorrar.innerHTML = original;
+                btnBorrar.disabled = false;
+            }
+        } catch (err) {
+            SDUI.toast('Error de conexión con el servidor.', { type: 'error' });
+            btnBorrar.innerHTML = original;
+            btnBorrar.disabled = false;
+        }
+    });
+}
+
+/* ==========================================================
+   FILTRO + ORDEN DEL HISTORIAL
+   ========================================================== */
+const $tbody = document.getElementById('historialTbody');
+const $busc  = document.getElementById('busquedaHistorial');
+const $orden = document.getElementById('ordenHistorial');
+
+function filtrar() {
+    if (!$tbody || !$busc) return;
+    const q = $busc.value.trim().toLowerCase();
+    Array.from($tbody.querySelectorAll('tr')).forEach(tr => {
+        const txt = tr.innerText.toLowerCase();
+        tr.classList.toggle('is-hidden', !!q && !txt.includes(q));
+    });
+}
+
+function ordenar() {
+    if (!$tbody || !$orden) return;
+    const filas = Array.from($tbody.querySelectorAll('tr'));
+    const modo  = $orden.value;
+    filas.sort((a, b) => {
+        if (modo === 'puntaje-desc' || modo === 'puntaje-asc') {
+            const pa = Number(a.dataset.puntaje) || 0;
+            const pb = Number(b.dataset.puntaje) || 0;
+            return modo === 'puntaje-desc' ? pb - pa : pa - pb;
+        }
+        const fa = a.dataset.fecha || '';
+        const fb = b.dataset.fecha || '';
+        return modo === 'antiguo' ? fa.localeCompare(fb) : fb.localeCompare(fa);
+    });
+    filas.forEach(f => $tbody.appendChild(f));
+}
+
+if ($busc)  $busc.addEventListener('input', filtrar);
+if ($orden) $orden.addEventListener('change', ordenar);
 </script>
 
 </body>

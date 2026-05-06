@@ -5,8 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Evaluación — SaludDetect</title>
     <link rel="stylesheet" href="/static/style.css">
+    <script src="/static/nav-movil.js" defer></script>
+    <script src="/static/ui.js" defer></script>
 </head>
 <body>
+
+<button type="button" class="menu-toggle" id="menuToggle" aria-label="Abrir o cerrar menú">
+    ☰
+</button>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
 
 <div class="layout">
 
@@ -25,6 +33,22 @@
                 <span class="nav-icon">📋</span> Historial
             </a>
         </nav>
+
+        {% if usuario_actual %}
+        <div class="user-card">
+            <div class="user-avatar">{{ nombre_actual[0]|upper }}</div>
+            <div class="user-info">
+                <div class="user-name">{{ nombre_actual }}</div>
+                <div class="user-role">
+                    {% if usuario_actual == 'invitado' %}Sesión invitada{% else %}@{{ usuario_actual }}{% endif %}
+                </div>
+            </div>
+        </div>
+        <a href="/logout" class="logout-link">
+            <span class="nav-icon">🚪</span> Cerrar sesión
+        </a>
+        {% endif %}
+
         <div class="sidebar-footer">
             Solo orientación preventiva.<br>No sustituye diagnóstico médico.
         </div>
@@ -34,21 +58,18 @@
     <div class="main">
         <div class="contenedor">
 
-            <h1>Evaluación de Síntomas</h1>
-            <p class="page-subtitle">Selecciona todos los síntomas que estás presentando y presiona <strong>Analizar</strong>.</p>
+            <h1 class="sd-anim">Evaluación de síntomas</h1>
+            <p class="page-subtitle sd-anim">Selecciona todos los síntomas que estás presentando y presiona <strong>Analizar</strong>.</p>
 
-            <!-- BUG 1 CORREGIDO: <form> envuelve correctamente todo el contenido,
-                 el botón está DENTRO del form, no fuera del .contenedor -->
             <form id="formularioSintomas">
 
-                <!-- EDAD -->
-                <div class="card edad-card">
+                <div class="card edad-card sd-anim">
                     <div class="edad-numero">
                         <span id="edadTexto">25</span>
                         <small>años</small>
                     </div>
-                    <div class="slider-wrap">
-                        <label style="font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:10px;">Selecciona tu edad</label>
+                    <div class="slider-wrap" id="sliderWrap">
+                        <label class="slider-label" for="edadRange">Selecciona tu edad</label>
                         <input
                             type="range"
                             min="1"
@@ -56,15 +77,15 @@
                             value="25"
                             id="edadRange"
                             class="slider-edad"
-                            title="Selecciona tu edad"
+                            aria-label="Edad en años"
                         >
+                        <div class="slider-edad-tooltip" id="edadTooltip">25 años</div>
                     </div>
                 </div>
 
-                <!-- SÍNTOMAS -->
-                <div class="card">
-                    <h2 style="margin-bottom:4px;">Síntomas</h2>
-                    <p class="sintomas-counter">
+                <div class="card sd-anim">
+                    <h2 class="card-title">Síntomas</h2>
+                    <p class="sintomas-counter" id="sintomasCounter">
                         <span id="contadorSintomas">0</span> síntomas seleccionados
                     </p>
 
@@ -81,10 +102,9 @@
                     </div>
                 </div>
 
-                <!-- BOTÓN (DENTRO del form y del flujo del documento) -->
-                <div class="evaluar-btn-wrap">
-                    <button type="submit">
-                        🔍 Analizar síntomas
+                <div class="evaluar-btn-wrap sd-anim">
+                    <button type="submit" id="btnEvaluar">
+                        <span class="btn-label">🔍 Analizar síntomas</span>
                     </button>
                 </div>
 
@@ -96,16 +116,19 @@
 </div>
 
 <script>
-// ---- Contador de síntomas ----
-const counter = document.getElementById('contadorSintomas');
+/* ---- Contador de síntomas (con animación al cambiar) ---- */
+const counterWrap = document.getElementById('sintomasCounter');
+const counter     = document.getElementById('contadorSintomas');
 
 document.getElementById('listaSintomas').addEventListener('change', () => {
     const total = document.querySelectorAll('#listaSintomas input:checked').length;
     counter.textContent = total;
+    counterWrap.classList.add('is-bump');
+    setTimeout(() => counterWrap.classList.remove('is-bump'), 220);
 });
 
-// ---- Submit ----
-document.getElementById('formularioSintomas').addEventListener('submit', async function(event) {
+/* ---- Submit con spinner real + toasts ---- */
+document.getElementById('formularioSintomas').addEventListener('submit', async function (event) {
     event.preventDefault();
 
     const seleccionados = Array.from(
@@ -113,12 +136,13 @@ document.getElementById('formularioSintomas').addEventListener('submit', async f
     ).map(cb => cb.value);
 
     if (seleccionados.length === 0) {
-        alert('Selecciona al menos un síntoma para continuar.');
+        SDUI.toast('Selecciona al menos un síntoma para continuar.', { type: 'warning' });
         return;
     }
 
-    const btn = this.querySelector('button[type="submit"]');
-    btn.textContent = '⏳ Analizando...';
+    const btn  = document.getElementById('btnEvaluar');
+    const orig = btn.innerHTML;
+    btn.innerHTML = SDUI.spinnerHTML('Analizando…');
     btn.disabled = true;
 
     try {
@@ -127,34 +151,46 @@ document.getElementById('formularioSintomas').addEventListener('submit', async f
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ sintomas: seleccionados })
         });
-
         const datos = await respuesta.json();
 
         if (datos.ok) {
             window.location.href = '/resultado';
         } else {
-            alert(datos.error || 'Error al evaluar');
-            btn.textContent = '🔍 Analizar síntomas';
+            SDUI.toast(datos.error || 'No se pudo evaluar.', { type: 'error' });
+            btn.innerHTML = orig;
             btn.disabled = false;
         }
     } catch (err) {
-        alert('Error de conexión. Verifica que el servidor esté activo.');
-        btn.textContent = '🔍 Analizar síntomas';
+        SDUI.toast('Error de conexión. Verifica que el servidor esté activo.', { type: 'error' });
+        btn.innerHTML = orig;
         btn.disabled = false;
     }
 });
 
-// ---- Slider de edad ----
-const slider = document.getElementById('edadRange');
-const texto  = document.getElementById('edadTexto');
+/* ---- Slider de edad con tooltip flotante ---- */
+const slider     = document.getElementById('edadRange');
+const texto      = document.getElementById('edadTexto');
+const tooltip    = document.getElementById('edadTooltip');
+const sliderWrap = document.getElementById('sliderWrap');
 
 function actualizarSlider() {
-    texto.textContent = slider.value;
-    const pct = ((slider.value - slider.min) / (slider.max - slider.min)) * 100;
-    slider.style.background = `linear-gradient(90deg, var(--blue) ${pct}%, var(--border) ${pct}%)`;
+    const v = Number(slider.value);
+    texto.textContent = v;
+    tooltip.textContent = v + ' años';
+
+    const pct = ((v - slider.min) / (slider.max - slider.min));
+    slider.style.background =
+        `linear-gradient(90deg, var(--blue) ${pct * 100}%, var(--border) ${pct * 100}%)`;
+
+    /* Posiciona el tooltip sobre el thumb (compensando 12px del radio) */
+    const w   = slider.offsetWidth;
+    const x   = pct * (w - 24) + 12;
+    tooltip.style.left = x + 'px';
 }
 
-slider.addEventListener('input', actualizarSlider);
+slider.addEventListener('input',  () => { actualizarSlider(); sliderWrap.classList.add('is-active'); });
+slider.addEventListener('change', () => sliderWrap.classList.remove('is-active'));
+window.addEventListener('resize', actualizarSlider);
 actualizarSlider();
 </script>
 
