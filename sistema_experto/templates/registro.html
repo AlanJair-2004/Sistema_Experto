@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SaludDetect — Crear cuenta</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='ui.js') }}" defer></script>
+</head>
+<body class="login-page">
+
+    <div class="login-left">
+        <div class="brand-login">
+            <div class="brand-name"><span class="brand-a">Salud</span><span class="brand-b">Detect</span></div>
+        </div>
+
+        <div class="left-content">
+            <h2 class="sd-anim">Crea tu cuenta y<br>cuida tu <em>salud</em></h2>
+            <p class="sd-anim">Tu información es privada. Solo tú puedes ver tus evaluaciones y tu historial. Protegemos tus datos: contraseñas hasheadas y sesiones seguras.</p>
+
+            <div class="feature-list">
+                <div class="feature-item sd-anim">
+                    <div class="feature-icon">🔒</div>
+                    <span>Contraseñas hasheadas con PBKDF2 (Werkzeug)</span>
+                </div>
+                <div class="feature-item sd-anim">
+                    <div class="feature-icon">📈</div>
+                    <span>Cada usuario ve solo su propio historial</span>
+                </div>
+                <div class="feature-item sd-anim">
+                    <div class="feature-icon">⚡</div>
+                    <span>Acceso inmediato tras registrarte</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="left-footer">
+            Al registrarte aceptas que esta plataforma es solo de orientación preventiva.
+        </div>
+    </div>
+
+    <div class="login-right">
+        <div class="login-box login-box--wide">
+            <h1 class="sd-anim">Crear cuenta</h1>
+            <p class="subtitle sd-anim">Completa el formulario para empezar.</p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, msg in messages %}
+                <div class="alert-error show sd-anim" role="alert">{{ msg }}</div>
+                {% endfor %}
+            {% endwith %}
+
+            <div class="alert-error" id="alertError" role="alert"></div>
+
+            <form id="registroForm" method="POST" action="{{ url_for('registro') }}" class="sd-anim" novalidate>
+
+                <div class="form-group">
+                    <label for="nombre">Nombre completo</label>
+                    <input type="text" id="nombre" name="nombre" placeholder="María López García" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="usuario">Usuario</label>
+                        <input type="text" id="usuario" name="usuario" placeholder="maria_lopez" minlength="4" required>
+                        <div class="help-text">Mínimo 4 caracteres</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Correo electrónico</label>
+                        <input type="email" id="email" name="email" placeholder="maria@ejemplo.com" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="sexo">Sexo</label>
+                        <select id="sexo" name="sexo">
+                            <option value="">Prefiero no decirlo</option>
+                            <option value="F">Femenino</option>
+                            <option value="M">Masculino</option>
+                            <option value="O">Otro</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fecha_nacimiento">Fecha de nacimiento</label>
+                        <input type="date" id="fecha_nacimiento" name="fecha_nacimiento">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="password">Contraseña</label>
+                        <input type="password" id="password" name="password" placeholder="••••••••" minlength="8" required>
+                        <div class="help-text">Mínimo 8 caracteres</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password2">Confirmar contraseña</label>
+                        <input type="password" id="password2" name="password2" placeholder="••••••••" minlength="8" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-login" id="btnRegistro">
+                    <span class="btn-label">Crear cuenta</span>
+                </button>
+            </form>
+
+            <div class="register-cta sd-anim">
+                ¿Ya tienes cuenta?
+                <a href="{{ url_for('login') }}">Inicia sesión</a>
+            </div>
+        </div>
+    </div>
+
+<script>
+const form    = document.getElementById('registroForm');
+const errBox  = document.getElementById('alertError');
+
+function showError(msgOrList) {
+    if (Array.isArray(msgOrList)) {
+        errBox.innerHTML = '<strong>Corrige lo siguiente:</strong><ul>' +
+            msgOrList.map(e => `<li>${e}</li>`).join('') + '</ul>';
+        if (window.SDUI) SDUI.toast(msgOrList[0], { type: 'error' });
+    } else {
+        errBox.textContent = msgOrList;
+        if (window.SDUI) SDUI.toast(msgOrList, { type: 'error' });
+    }
+    errBox.classList.add('show');
+}
+function hideError() { errBox.classList.remove('show'); errBox.innerHTML = ''; }
+
+form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    hideError();
+
+    const payload = {
+        usuario:           document.getElementById('usuario').value.trim(),
+        email:             document.getElementById('email').value.trim().toLowerCase(),
+        nombre:            document.getElementById('nombre').value.trim(),
+        sexo:              document.getElementById('sexo').value,
+        fecha_nacimiento:  document.getElementById('fecha_nacimiento').value,
+        password:          document.getElementById('password').value,
+        password2:         document.getElementById('password2').value,
+    };
+
+    if (payload.password !== payload.password2) {
+        showError('Las contraseñas no coinciden.');
+        return;
+    }
+
+    const btn  = document.getElementById('btnRegistro');
+    const orig = btn.innerHTML;
+    btn.innerHTML = (window.SDUI ? SDUI.spinnerHTML('Creando cuenta…') : 'Creando cuenta…');
+    btn.disabled = true;
+
+    try {
+        const res = await fetch("{{ url_for('registro') }}", {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+
+        if (res.ok && data.ok) {
+            if (window.SDUI) SDUI.toast('¡Cuenta creada! Redirigiendo…', { type: 'success', duration: 1200 });
+            setTimeout(() => { window.location.href = data.redirect || '/'; }, 600);
+            return;
+        }
+
+        if (data.errores && data.errores.length) {
+            showError(data.errores);
+        } else {
+            showError(data.error || 'Error al crear la cuenta.');
+        }
+        btn.innerHTML = orig;
+        btn.disabled = false;
+    } catch (err) {
+        showError('Error de conexión con el servidor.');
+        btn.innerHTML = orig;
+        btn.disabled = false;
+    }
+});
+</script>
+
+</body>
+</html>

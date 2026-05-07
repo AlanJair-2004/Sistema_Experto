@@ -1,109 +1,306 @@
 # database.py
+# ============================================================
+# Capa de acceso a datos para el Sistema Experto SaludDetect
+# ------------------------------------------------------------
+# Conexión PostgreSQL con psycopg2.
+# Las credenciales se leen de variables de entorno; si no
+# existen, se usan los valores por defecto (entorno local).
+# ============================================================
+
+import os
 import psycopg2
-from typing import List, Dict, Any
-from datetime import datetime
+from psycopg2.extras import RealDictCursor
+from werkzeug.security import generate_password_hash, check_password_hash
 
-def obtener_conexion():
-    return psycopg2.connect(
-        host="localhost",
-        database="sistema_experto",
-        user="postgres",
-        password="Pomerania2200"
-    )
+# ============================================================
+# CONFIGURACIÓN DE CONEXIÓN
+# ============================================================
+DB_CONFIG = {
+    "host":     os.getenv("DB_HOST",     "localhost"),
+    "port":     os.getenv("DB_PORT",     "5432"),
+    "dbname":   os.getenv("DB_NAME",     "sistema_experto"),
+    "user":     os.getenv("DB_USER",     "postgres"),
+    "password": os.getenv("DB_PASSWORD", "Pomerania2200"),
+}
 
-def guardar_evaluacion(resultados: List[Dict[str, Any]], sintomas_seleccionados: List[str]):
+
+def get_connection():
+    """Devuelve una conexión nueva a PostgreSQL."""
+    return psycopg2.connect(**DB_CONFIG)
+
+
+# ============================================================
+# USUARIOS
+# ============================================================
+def crear_usuario(usuario: str,
+                  email: str,
+                  password: str,
+                  nombre: str,
+                  sexo: str = None,
+                  fecha_nacimiento: str = None,
+                  rol: str = "paciente") -> tuple:
     """
-    Guarda una sola fila por evaluación.
-    - enfermedad_evaluada: la más probable (mayor puntaje)
-    - enfermedades_posibles: lista de todas las encontradas con puntaje
+    Registra un nuevo usuario.
+
+    Retorna:
+        (True,  usuario_id) si se creó correctamente.
+        (False, mensaje_error) si falló (usuario/email duplicado, etc.).
     """
-    if not resultados:
-        print("No hay resultados para guardar.")
-        return
-
-    
-    resultados_ordenados = sorted(resultados, key=lambda x: x["puntaje"], reverse=True)
-    enfermedad_principal = resultados_ordenados[0]["enfermedad_evaluada"]
-
-    
-    todas = [f"{r['enfermedad_evaluada']} ({r['puntaje']} pts, {r['nivel_riesgo']})" for r in resultados_ordenados]
-    posibles_texto = "; ".join(todas)
-
-    sintomas_texto = ", ".join(sintomas_seleccionados)
-    fecha_actual = datetime.now()
+    password_hash = generate_password_hash(password)
 
     try:
-        conexion = obtener_conexion()
-        cursor = conexion.cursor()
+        conn = get_connection()
+        cur  = conn.cursor()
+        cur.execute(
+            """
+            INSERT INTO usuarios
+                (usuario, email, password_hash, nombre,
+                 sexo, fecha_nacimiento, rol)
+            VALUES (%s, %s, %s, %s, %s, %s, %s)
+            RETURNING id;
+            """,
+            (usuario, email, password_hash, nombre,
+             sexo, fecha_nacimiento, rol),
+        )
+        nuevo_id = cur.fetchone()[0]
+        conn.commit()
+        cur.close()
+        conn.close()
+        return True, nuevo_id
 
-        consulta = """
-        INSERT INTO registros_evaluacion
-        (sintomas_ingresados, puntaje, nivel_riesgo, recomendacion, enfermedad_evaluada, enfermedades_posibles, fecha)
-        VALUES (%s, %s, %s, %s, %s, %s, %s)
-        """
+    except psycopg2.errors.UniqueViolation as e:
+        # usuario o email ya existe
+        if "usuarios_usuario_key" in str(e):
+            return False, "El nombre de usuario ya está en uso."
+        if "usuarios_email_key" in str(e):
+            return False, "El correo electrónico ya está registrado."
+        return False, "Datos duplicados."
 
-        cursor.execute(consulta, (
-            sintomas_texto,
-            resultados_ordenados[0]["puntaje"],       
-            resultados_ordenados[0]["nivel_riesgo"],   
-            resultados_ordenados[0]["recomendacion"],  
-            enfermedad_principal,
-            posibles_texto,
-            fecha_actual
-        ))
+    except Exception as e:
+        print(f"[ERROR crear_usuario] {e}")
+        return False, "Error al registrar usuario."
 
-        conexion.commit()
-        cursor.close()
-        conexion.close()
-        print("Evaluación guardada correctamente (1 fila).")
-    except Exception as error:
-        print("Error al guardar la evaluación:", error)
 
-def obtener_historial():
+def autenticar_usuario(identificador: str, password: str) -> dict | None:
+    """
+    Verifica credenciales (acepta usuario o email como identificador).
+    Retorna el dict del usuario si las credenciales son válidas, o
+    None si no.
+
+    El dict incluye: id, usuario, email, nombre, rol, fecha_nacimiento.
+    NO incluye password_hash.
+    """
     try:
-        conexion = obtener_conexion()
-        cursor = conexion.cursor()
+        conn = get_connection()
+        cur  = conn.cursor(cursor_factory=RealDictCursor)
+        cur.execute(
+            """
+            SELECT id, usuario, email, password_hash, nombre, rol,
+                   fecha_nacimiento, activo
+            FROM   usuarios
+            WHERE  (usuario = %s OR email = %s)
+              AND  activo = TRUE
+            LIMIT  1;
+            """,
+            (identificador, identificador),
+        )
+        row = cur.fetchone()
 
-        consulta = """
-        SELECT id_registro, sintomas_ingresados, puntaje, nivel_riesgo, recomendacion, fecha, enfermedad_evaluada, enfermedades_posibles
-        FROM registros_evaluacion
-        ORDER BY fecha DESC;
-        """
+        if row and check_password_hash(row["password_hash"], password):
+            # Actualizar último login
+            cur.execute(
+                "UPDATE usuarios SET ultimo_login = CURRENT_TIMESTAMP "
+                "WHERE id = %s;",
+                (row["id"],),
+            )
+            conn.commit()
+            cur.close()
+            conn.close()
+            # Quitar el hash antes de devolver
+            row.pop("password_hash", None)
+            return dict(row)
 
-        cursor.execute(consulta)
-        registros = cursor.fetchall()
+        cur.close()
+        conn.close()
+        return None
 
-        historial = []
-        for registro in registros:
-            historial.append({
-                "id": registro[0],
-                "sintomas": registro[1],
-                "puntaje": registro[2],
-                "nivel_riesgo": registro[3],
-                "recomendacion": registro[4],
-                "fecha": registro[5].strftime("%Y-%m-%d %H:%M:%S") if registro[5] else "",
-                "enfermedad_principal": registro[6],
-                "enfermedades_posibles": registro[7]
-            })
+    except Exception as e:
+        print(f"[ERROR autenticar_usuario] {e}")
+        return None
 
-        cursor.close()
-        conexion.close()
-        return historial
-    except Exception as error:
-        print("Error al obtener historial:", error)
+
+def obtener_usuario_por_id(usuario_id: int) -> dict | None:
+    """Busca un usuario por su id."""
+    try:
+        conn = get_connection()
+        cur  = conn.cursor(cursor_factory=RealDictCursor)
+        cur.execute(
+            """
+            SELECT id, usuario, email, nombre, rol, sexo,
+                   fecha_nacimiento, fecha_registro, ultimo_login
+            FROM   usuarios
+            WHERE  id = %s;
+            """,
+            (usuario_id,),
+        )
+        row = cur.fetchone()
+        cur.close()
+        conn.close()
+        return dict(row) if row else None
+
+    except Exception as e:
+        print(f"[ERROR obtener_usuario_por_id] {e}")
+        return None
+
+
+# ============================================================
+# EVALUACIONES (HISTORIAL)
+# ============================================================
+def guardar_evaluacion(usuario_id: int,
+                       resultado_principal: dict,
+                       sintomas_seleccionados: list,
+                       factores_seleccionados: list = None) -> int | None:
+    """
+    Guarda el resultado principal de una evaluación.
+
+    Parámetros:
+        usuario_id            : id del usuario logueado.
+        resultado_principal   : dict devuelto por
+                                evaluar_todas_las_enfermedades()[0]
+        sintomas_seleccionados: lista de etiquetas (str) de síntomas
+        factores_seleccionados: (opcional) lista de etiquetas de factores
+
+    Retorna:
+        id de la evaluación insertada, o None si falló.
+    """
+    if factores_seleccionados is None:
+        factores_seleccionados = []
+
+    try:
+        conn = get_connection()
+        cur  = conn.cursor()
+
+        sintomas_str = ", ".join(sintomas_seleccionados)
+
+        cur.execute(
+            """
+            INSERT INTO registros_evaluacion
+                (usuario_id, enfermedad, puntaje, puntaje_maximo,
+                 porcentaje, nivel_riesgo, sintomas, recomendacion)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+            RETURNING id;
+            """,
+            (
+                usuario_id,
+                resultado_principal["enfermedad_evaluada"],
+                resultado_principal["puntaje"],
+                resultado_principal["puntaje_maximo"],
+                resultado_principal.get("porcentaje", 0),
+                resultado_principal["nivel_riesgo"],
+                sintomas_str,
+                resultado_principal.get("recomendacion", ""),
+            ),
+        )
+        evaluacion_id = cur.fetchone()[0]
+
+        # Guardar síntomas en tabla normalizada
+        for sintoma in sintomas_seleccionados:
+            cur.execute(
+                """
+                INSERT INTO evaluacion_sintomas
+                    (evaluacion_id, sintoma_clave, sintoma_label)
+                VALUES (%s, %s, %s);
+                """,
+                (evaluacion_id, sintoma[:50], sintoma),
+            )
+
+        # Guardar factores de riesgo (si los hay)
+        for factor in factores_seleccionados:
+            cur.execute(
+                """
+                INSERT INTO evaluacion_factores
+                    (evaluacion_id, factor_clave, factor_label)
+                VALUES (%s, %s, %s);
+                """,
+                (evaluacion_id, factor[:50], factor),
+            )
+
+        conn.commit()
+        cur.close()
+        conn.close()
+        return evaluacion_id
+
+    except Exception as e:
+        print(f"[ERROR guardar_evaluacion] {e}")
+        return None
+
+
+def obtener_historial(usuario_id: int = None) -> list:
+    """
+    Obtiene el historial de evaluaciones.
+
+    Si se especifica `usuario_id`, devuelve solo las de ese usuario.
+    Si no, devuelve TODO el historial (uso administrativo).
+    """
+    try:
+        conn = get_connection()
+        cur  = conn.cursor(cursor_factory=RealDictCursor)
+
+        if usuario_id is not None:
+            cur.execute(
+                """
+                SELECT id, fecha, enfermedad, nivel_riesgo,
+                       puntaje, puntaje_maximo, porcentaje,
+                       sintomas, recomendacion
+                FROM   registros_evaluacion
+                WHERE  usuario_id = %s
+                ORDER  BY fecha DESC;
+                """,
+                (usuario_id,),
+            )
+        else:
+            cur.execute("SELECT * FROM v_historial_completo;")
+
+        registros = [dict(r) for r in cur.fetchall()]
+        cur.close()
+        conn.close()
+        return registros
+
+    except Exception as e:
+        print(f"[ERROR obtener_historial] {e}")
         return []
 
-def borrar_todo_historial():
-    """Elimina todos los registros y reinicia la secuencia del ID a 1."""
+
+def borrar_historial_usuario(usuario_id: int) -> bool:
+    """Borra todas las evaluaciones del usuario indicado."""
     try:
-        conexion = obtener_conexion()
-        cursor = conexion.cursor()
-        cursor.execute("TRUNCATE TABLE registros_evaluacion RESTART IDENTITY;")
-        conexion.commit()
-        cursor.close()
-        conexion.close()
-        print("Historial eliminado y secuencia reiniciada.")
+        conn = get_connection()
+        cur  = conn.cursor()
+        cur.execute(
+            "DELETE FROM registros_evaluacion WHERE usuario_id = %s;",
+            (usuario_id,),
+        )
+        conn.commit()
+        cur.close()
+        conn.close()
         return True
-    except Exception as error:
-        print("Error al borrar el historial:", error)
+
+    except Exception as e:
+        print(f"[ERROR borrar_historial_usuario] {e}")
+        return False
+
+
+def borrar_todo_historial() -> bool:
+    """Borra TODO el historial (solo administradores)."""
+    try:
+        conn = get_connection()
+        cur  = conn.cursor()
+        cur.execute("DELETE FROM registros_evaluacion;")
+        conn.commit()
+        cur.close()
+        conn.close()
+        return True
+
+    except Exception as e:
+        print(f"[ERROR borrar_todo_historial] {e}")
         return False

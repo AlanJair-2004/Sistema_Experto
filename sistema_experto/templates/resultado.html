@@ -20,7 +20,7 @@
 
     <!-- SIDEBAR -->
     <div class="sidebar">
-        <div class="sidebar-brand">Salud<span>Detect</span></div>
+        <div class="sidebar-brand"><span class="brand-a">Salud</span><span class="brand-b">Detect</span></div>
         <nav class="sidebar-nav">
             <a href="/">
                 <span class="nav-icon">🏠</span> Inicio
@@ -28,6 +28,9 @@
             <!-- BUG 2 CORREGIDO: href="/evaluacion" en vez de "/" -->
             <a href="/evaluacion">
                 <span class="nav-icon">🩺</span> Evaluación
+            </a>
+            <a href="/chkt">
+                <span class="nav-icon">🎀</span> CHKT (Mama)
             </a>
             <a href="/historial">
                 <span class="nav-icon">📋</span> Historial
@@ -40,7 +43,7 @@
             <div class="user-info">
                 <div class="user-name">{{ nombre_actual }}</div>
                 <div class="user-role">
-                    {% if usuario_actual == 'invitado' %}Sesión invitada{% else %}@{{ usuario_actual }}{% endif %}
+                    {% if rol_actual == 'admin' %}Administrador{% elif rol_actual == 'medico' %}Médico{% else %}@{{ usuario_actual }}{% endif %}
                 </div>
             </div>
         </div>
@@ -65,20 +68,29 @@
                 <h2>Enfermedad más probable</h2>
                 <div class="enfermedad-nombre">{{ resultado.enfermedad_evaluada }}</div>
                 <div class="resultado-badges">
-                    <span class="badge badge-puntaje">📊 Puntaje: {{ resultado.puntaje }}</span>
+                    <span class="badge badge-puntaje">📊 {{ resultado.puntaje }}/{{ resultado.puntaje_maximo }} ({{ resultado.porcentaje }}%)</span>
                     <span class="badge
-                        {% if 'alto' in resultado.nivel_riesgo|lower %}badge-alto
-                        {% elif 'moderado' in resultado.nivel_riesgo|lower %}badge-moderado
+                        {% if resultado.nivel_riesgo == 'alto' %}badge-alto
+                        {% elif resultado.nivel_riesgo == 'moderado' %}badge-moderado
                         {% else %}badge-bajo{% endif %}">
-                        {% if 'alto' in resultado.nivel_riesgo|lower %}🔴
-                        {% elif 'moderado' in resultado.nivel_riesgo|lower %}🟡
+                        {% if resultado.nivel_riesgo == 'alto' %}🔴
+                        {% elif resultado.nivel_riesgo == 'moderado' %}🟡
                         {% else %}🟢{% endif %}
-                        {{ resultado.nivel_riesgo }}
+                        Riesgo {{ resultado.nivel_riesgo }}
                     </span>
+                    {% if resultado.edad_evaluada is defined and resultado.edad_evaluada is not none %}
+                    <span class="badge badge-puntaje" title="Edad considerada en el análisis">🎂 {{ resultado.edad_evaluada }} años</span>
+                    {% endif %}
+                    {% if resultado.bonus_edad %}
+                    <span class="badge badge-edad" title="Tu edad coincide con el rango de mayor prevalencia">📈 +{{ resultado.bonus_edad }} por edad</span>
+                    {% endif %}
+                    {% if resultado.fuente %}
+                    <span class="badge badge-puntaje" title="Fuente">📚 {{ resultado.fuente }}</span>
+                    {% endif %}
                 </div>
 
                 <div class="puntaje-barra" aria-label="Nivel de puntaje">
-                    <div class="puntaje-barra__fill" id="puntajeFill" data-puntaje="{{ resultado.puntaje }}"></div>
+                    <div class="puntaje-barra__fill" id="puntajeFill" data-pct="{{ resultado.porcentaje }}"></div>
                 </div>
                 <div class="puntaje-meta">
                     <span>Bajo</span>
@@ -95,15 +107,29 @@
                 </div>
 
                 <div class="card">
-                    <h3>🩺 Síntomas detectados</h3>
+                    <h3>🩺 Síntomas que coincidieron</h3>
                     <div class="sintomas-pill-wrap">
-                        {% for s in resultado.sintomas_detectados %}
+                        {% for s in resultado.sintomas_coincidentes %}
                         <span class="sintoma-pill">{{ s }}</span>
                         {% endfor %}
                     </div>
                 </div>
 
             </div>
+
+            {% if resultado.nota_edad %}
+            <div class="card edad-nota-card sd-anim">
+                <h3>🎂 Influencia de la edad</h3>
+                <p class="resultado-descripcion">{{ resultado.nota_edad }}</p>
+            </div>
+            {% endif %}
+
+            {% if resultado.descripcion %}
+            <div class="card sd-anim">
+                <h3>ℹ️ ¿Qué es?</h3>
+                <p class="resultado-descripcion">{{ resultado.descripcion }}</p>
+            </div>
+            {% endif %}
 
             {% if resultado.otras_enfermedades %}
             <div class="card sd-anim">
@@ -115,12 +141,12 @@
                     {% for enf in resultado.otras_enfermedades %}
                     <div class="card-enfermedad">
                         <h4>{{ enf.enfermedad_evaluada }}</h4>
-                        <p><strong>Puntaje:</strong> {{ enf.puntaje }}</p>
+                        <p><strong>{{ enf.puntaje }}/{{ enf.puntaje_maximo }}</strong> · {{ enf.porcentaje }}%</p>
                         <p class="
-                            {% if 'alto' in enf.nivel_riesgo|lower %}riesgo-alto
-                            {% elif 'moderado' in enf.nivel_riesgo|lower %}riesgo-moderado
+                            {% if enf.nivel_riesgo == 'alto' %}riesgo-alto
+                            {% elif enf.nivel_riesgo == 'moderado' %}riesgo-moderado
                             {% else %}riesgo-bajo{% endif %}
-                        ">{{ enf.nivel_riesgo }}</p>
+                        ">Riesgo {{ enf.nivel_riesgo }}</p>
                     </div>
                     {% endfor %}
                 </div>
@@ -149,7 +175,7 @@
 (function () {
     const fill = document.getElementById('puntajeFill');
     if (!fill) return;
-    const v = Math.max(0, Math.min(100, Number(fill.dataset.puntaje) || 0));
+    const v = Math.max(0, Math.min(100, Number(fill.dataset.pct) || 0));
     requestAnimationFrame(() => { fill.style.width = v + '%'; });
 })();
 </script>

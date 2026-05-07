@@ -20,7 +20,7 @@
 
     <!-- SIDEBAR -->
     <div class="sidebar">
-        <div class="sidebar-brand">Salud<span>Detect</span></div>
+        <div class="sidebar-brand"><span class="brand-a">Salud</span><span class="brand-b">Detect</span></div>
         <nav class="sidebar-nav">
             <a href="/">
                 <span class="nav-icon">🏠</span> Inicio
@@ -28,6 +28,9 @@
             <!-- BUG 2 CORREGIDO: href="/evaluacion" en vez de "/" -->
             <a href="/evaluacion" class="active">
                 <span class="nav-icon">🩺</span> Evaluación
+            </a>
+            <a href="/chkt">
+                <span class="nav-icon">🎀</span> CHKT (Mama)
             </a>
             <a href="/historial">
                 <span class="nav-icon">📋</span> Historial
@@ -40,7 +43,7 @@
             <div class="user-info">
                 <div class="user-name">{{ nombre_actual }}</div>
                 <div class="user-role">
-                    {% if usuario_actual == 'invitado' %}Sesión invitada{% else %}@{{ usuario_actual }}{% endif %}
+                    {% if rol_actual == 'admin' %}Administrador{% elif rol_actual == 'medico' %}Médico{% else %}@{{ usuario_actual }}{% endif %}
                 </div>
             </div>
         </div>
@@ -63,31 +66,48 @@
 
             <form id="formularioSintomas">
 
+                {% set edad_default = edad_inicial if edad_inicial is not none else 25 %}
                 <div class="card edad-card sd-anim">
                     <div class="edad-numero">
-                        <span id="edadTexto">25</span>
+                        <span id="edadTexto">{{ edad_default }}</span>
                         <small>años</small>
                     </div>
                     <div class="slider-wrap" id="sliderWrap">
-                        <label class="slider-label" for="edadRange">Selecciona tu edad</label>
+                        <label class="slider-label" for="edadRange">
+                            {% if edad_desde_registro %}Tu edad influye en el diagnóstico{% else %}Selecciona tu edad{% endif %}
+                        </label>
                         <input
                             type="range"
                             min="1"
                             max="100"
-                            value="25"
+                            value="{{ edad_default }}"
                             id="edadRange"
                             class="slider-edad"
                             aria-label="Edad en años"
                         >
-                        <div class="slider-edad-tooltip" id="edadTooltip">25 años</div>
+                        <div class="slider-edad-tooltip" id="edadTooltip">{{ edad_default }} años</div>
                     </div>
+                    <p class="edad-hint">
+                        {% if edad_desde_registro %}
+                            🎯 Calculada automáticamente desde tu fecha de nacimiento. Ajústala si lo necesitas — Incide directamente en el resultado del análisis.
+                        {% else %}
+                            ℹ️ Tu edad ajusta la probabilidad de cada enfermedad según el rango epidemiológico de mayor prevalencia.
+                        {% endif %}
+                    </p>
                 </div>
 
                 <div class="card sd-anim">
-                    <h2 class="card-title">Síntomas</h2>
-                    <p class="sintomas-counter" id="sintomasCounter">
-                        <span id="contadorSintomas">0</span> síntomas seleccionados
-                    </p>
+                    <div class="sintomas-head">
+                        <div>
+                            <h2 class="card-title">Síntomas</h2>
+                            <p class="sintomas-counter" id="sintomasCounter">
+                                <span id="contadorSintomas">0</span> síntomas seleccionados
+                            </p>
+                        </div>
+                        <button type="button" id="btnVerTodos" class="boton-secundario sintomas-ver-todos">
+                            Ver todos
+                        </button>
+                    </div>
 
                     <div id="listaSintomas" class="duo-grid">
                         {% for clave, nombre in sintomas.items() %}
@@ -100,7 +120,45 @@
                         </label>
                         {% endfor %}
                     </div>
+
+                    <div class="sintomas-paginacion" id="sintomasPaginacion">
+                        <button type="button" id="btnAnteriores" class="boton-secundario sintomas-pag-btn">
+                            ← Anteriores
+                        </button>
+                        <span class="sintomas-pag-info" id="sintomasPagInfo">— de —</span>
+                        <button type="button" id="btnSiguientes" class="boton-secundario sintomas-pag-btn">
+                            Siguientes →
+                        </button>
+                    </div>
+
+                    <p class="sintomas-revisado" id="sintomasRevisado" hidden>
+                        ✅ Has revisado todos los síntomas. Si quieres ver alguno otra vez, pulsa "Anteriores" o "Ver todos".
+                    </p>
                 </div>
+
+                {% if factores %}
+                <details class="card factores-card sd-anim">
+                    <summary class="factores-summary">
+                        <span class="factores-summary__title">
+                            🎀 Factores de riesgo para cáncer de mama (opcional)
+                        </span>
+                        <span class="factores-summary__hint">Marca los que apliquen para una evaluación más precisa</span>
+                        <span class="index-more__chevron" aria-hidden="true">▼</span>
+                    </summary>
+
+                    <div class="duo-grid factores-grid">
+                        {% for clave, nombre in factores.items() %}
+                        <label class="duo-card duo-card--factor">
+                            <input type="checkbox" name="factor" value="{{ clave }}">
+                            <div class="duo-contenido">
+                                <div class="duo-icono">🔸</div>
+                                <div class="duo-texto">{{ nombre }}</div>
+                            </div>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </details>
+                {% endif %}
 
                 <div class="evaluar-btn-wrap sd-anim">
                     <button type="submit" id="btnEvaluar">
@@ -116,16 +174,107 @@
 </div>
 
 <script>
-/* ---- Contador de síntomas (con animación al cambiar) ---- */
-const counterWrap = document.getElementById('sintomasCounter');
-const counter     = document.getElementById('contadorSintomas');
+/* ==========================================================
+   PAGINACIÓN DE SÍNTOMAS — 4 a la vez
+   ========================================================== */
+const VISIBLES_POR_GRUPO = 4;
 
-document.getElementById('listaSintomas').addEventListener('change', () => {
-    const total = document.querySelectorAll('#listaSintomas input:checked').length;
+const lista        = document.getElementById('listaSintomas');
+const todasCards   = Array.from(lista.querySelectorAll('.duo-card'));
+const counterWrap  = document.getElementById('sintomasCounter');
+const counter      = document.getElementById('contadorSintomas');
+const btnAnteriores= document.getElementById('btnAnteriores');
+const btnSiguientes= document.getElementById('btnSiguientes');
+const btnVerTodos  = document.getElementById('btnVerTodos');
+const paginacion   = document.getElementById('sintomasPaginacion');
+const pagInfo      = document.getElementById('sintomasPagInfo');
+const msgRevisado  = document.getElementById('sintomasRevisado');
+
+let modoPaginado = true;
+let grupoOffset  = 0;   // múltiplo de VISIBLES_POR_GRUPO
+
+function noSeleccionadas() {
+    return todasCards.filter(c => !c.querySelector('input').checked);
+}
+
+function ajustarOffset(restantes) {
+    if (grupoOffset >= restantes) {
+        grupoOffset = Math.max(0, Math.floor((restantes - 1) / VISIBLES_POR_GRUPO) * VISIBLES_POR_GRUPO);
+    }
+    if (grupoOffset < 0) grupoOffset = 0;
+}
+
+function renderVisibles(animarEntrada = false) {
+    if (!modoPaginado) {
+        todasCards.forEach(c => c.classList.remove('is-oculto'));
+        paginacion.style.display = 'none';
+        msgRevisado.hidden = true;
+        return;
+    }
+
+    paginacion.style.display = '';
+    const noSel = noSeleccionadas();
+    ajustarOffset(noSel.length);
+
+    todasCards.forEach(c => c.classList.add('is-oculto'));
+
+    if (noSel.length === 0) {
+        msgRevisado.hidden = false;
+        msgRevisado.textContent = '🎉 Has marcado o revisado todos los síntomas. Pulsa Analizar.';
+        pagInfo.textContent = `${todasCards.length} de ${todasCards.length} revisados`;
+        btnAnteriores.disabled = grupoOffset === 0;
+        btnSiguientes.disabled = true;
+        return;
+    }
+
+    const visibles = noSel.slice(grupoOffset, grupoOffset + VISIBLES_POR_GRUPO);
+    visibles.forEach((c, i) => {
+        c.classList.remove('is-oculto');
+        if (animarEntrada) {
+            c.style.animation = 'none';
+            void c.offsetWidth;
+            c.style.animation = `sdFadeUp .35s ease ${i * 0.04}s both`;
+        }
+    });
+
+    const desde = grupoOffset + 1;
+    const hasta = grupoOffset + visibles.length;
+    pagInfo.textContent = `${desde}–${hasta} de ${noSel.length} pendientes`;
+
+    btnAnteriores.disabled = grupoOffset === 0;
+    btnSiguientes.disabled = (grupoOffset + VISIBLES_POR_GRUPO) >= noSel.length;
+    msgRevisado.hidden = true;
+}
+
+lista.addEventListener('change', () => {
+    const total = todasCards.filter(c => c.querySelector('input').checked).length;
     counter.textContent = total;
     counterWrap.classList.add('is-bump');
     setTimeout(() => counterWrap.classList.remove('is-bump'), 220);
+
+    if (modoPaginado) renderVisibles(true);
 });
+
+btnAnteriores.addEventListener('click', () => {
+    grupoOffset = Math.max(0, grupoOffset - VISIBLES_POR_GRUPO);
+    renderVisibles(true);
+});
+
+btnSiguientes.addEventListener('click', () => {
+    const noSel = noSeleccionadas();
+    if (grupoOffset + VISIBLES_POR_GRUPO < noSel.length) {
+        grupoOffset += VISIBLES_POR_GRUPO;
+    }
+    renderVisibles(true);
+});
+
+btnVerTodos.addEventListener('click', () => {
+    modoPaginado = !modoPaginado;
+    btnVerTodos.textContent = modoPaginado ? 'Ver todos' : 'Ver por grupos';
+    renderVisibles(true);
+});
+
+renderVisibles();
 
 /* ---- Submit con spinner real + toasts ---- */
 document.getElementById('formularioSintomas').addEventListener('submit', async function (event) {
@@ -133,6 +282,10 @@ document.getElementById('formularioSintomas').addEventListener('submit', async f
 
     const seleccionados = Array.from(
         document.querySelectorAll('#listaSintomas input:checked')
+    ).map(cb => cb.value);
+
+    const factoresMarcados = Array.from(
+        document.querySelectorAll('input[name="factor"]:checked')
     ).map(cb => cb.value);
 
     if (seleccionados.length === 0) {
@@ -145,11 +298,17 @@ document.getElementById('formularioSintomas').addEventListener('submit', async f
     btn.innerHTML = SDUI.spinnerHTML('Analizando…');
     btn.disabled = true;
 
+    const edadActual = Number(document.getElementById('edadRange').value);
+
     try {
         const respuesta = await fetch('/evaluar', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ sintomas: seleccionados })
+            body: JSON.stringify({
+                sintomas: seleccionados,
+                factores_riesgo: factoresMarcados,
+                edad: edadActual,
+            })
         });
         const datos = await respuesta.json();
 

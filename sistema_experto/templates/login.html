@@ -4,32 +4,32 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SaludDetect — Iniciar sesión</title>
-    <link rel="stylesheet" href="/static/style.css">
-    <script src="/static/ui.js" defer></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='ui.js') }}" defer></script>
 </head>
 <body class="login-page">
 
     <div class="login-left">
         <div class="brand-login">
-            <div class="brand-name">Salud<span>Detect</span></div>
+            <div class="brand-name"><span class="brand-a">Salud</span><span class="brand-b">Detect</span></div>
         </div>
 
         <div class="left-content">
             <h2 class="sd-anim">Detecta antes<br>de que sea <em>tarde</em></h2>
-            <p class="sd-anim">Sistema experto de orientación médica preventiva. Analiza tus síntomas y obtén una evaluación de riesgo en segundos.</p>
+            <p class="sd-anim">Sistema experto de orientación médica preventiva basado en lineamientos del IMSS. Analiza tus síntomas y obtén una evaluación de riesgo en segundos.</p>
 
             <div class="feature-list">
                 <div class="feature-item sd-anim">
                     <div class="feature-icon">🧠</div>
-                    <span>Motor de inferencia con 8 enfermedades y 37 síntomas</span>
+                    <span>Motor de inferencia con base de conocimiento médica del IMSS</span>
+                </div>
+                <div class="feature-item sd-anim">
+                    <div class="feature-icon">🎀</div>
+                    <span>Detección temprana especializada en cáncer de mama (NOM-041)</span>
                 </div>
                 <div class="feature-item sd-anim">
                     <div class="feature-icon">📊</div>
-                    <span>Historial completo de evaluaciones guardadas</span>
-                </div>
-                <div class="feature-item sd-anim">
-                    <div class="feature-icon">⚡</div>
-                    <span>Resultados instantáneos con nivel de riesgo</span>
+                    <span>Historial completo de tus evaluaciones</span>
                 </div>
             </div>
         </div>
@@ -44,25 +44,32 @@
             <h1 class="sd-anim">Bienvenido</h1>
             <p class="subtitle sd-anim">Inicia sesión para acceder a tu panel</p>
 
-            <div class="alert-error" id="alertError" role="alert">
-                Usuario o contraseña incorrectos. Inténtalo de nuevo.
-            </div>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, msg in messages %}
+                <div class="alert-error show sd-anim" role="alert" data-flash="{{ category }}">{{ msg }}</div>
+                {% endfor %}
+            {% endwith %}
+
+            <div class="alert-error" id="alertError" role="alert"></div>
 
             <div class="demo-hint sd-anim">
-                <strong>👋 Cuentas de prueba:</strong>
-                <code>admin / admin123</code> &nbsp;·&nbsp;
-                <code>demo / demo1234</code>
+                <strong>👋 Cuenta de prueba:</strong>
+                <code>admin / admin123</code>
             </div>
 
-            <form id="loginForm" method="POST" action="/login" class="sd-anim" novalidate>
+            <form id="loginForm" method="POST" action="{{ url_for('login') }}" class="sd-anim" novalidate>
                 <div class="form-group">
-                    <label for="usuario">Usuario</label>
-                    <input type="text" id="usuario" name="usuario" placeholder="tu_usuario" autocomplete="username" required>
+                    <label for="usuario">Usuario o correo</label>
+                    <input type="text" id="usuario" name="usuario"
+                           placeholder="tu_usuario o correo@ejemplo.com"
+                           autocomplete="username" required>
                 </div>
 
                 <div class="form-group">
                     <label for="password">Contraseña</label>
-                    <input type="password" id="password" name="password" placeholder="••••••••" autocomplete="current-password" required>
+                    <input type="password" id="password" name="password"
+                           placeholder="••••••••"
+                           autocomplete="current-password" required>
                 </div>
 
                 <div class="form-options">
@@ -78,14 +85,9 @@
                 </button>
             </form>
 
-            <div class="divider sd-anim">o continúa como</div>
-
-            <button type="button" class="btn-guest sd-anim" onclick="window.location.href='/invitado'">
-                Invitado — sin guardar historial
-            </button>
-
             <div class="register-cta sd-anim">
-                ¿No tienes cuenta? <a href="#">Regístrate gratis</a>
+                ¿No tienes cuenta?
+                <a href="{{ url_for('registro') }}">Regístrate gratis</a>
             </div>
         </div>
     </div>
@@ -99,9 +101,7 @@ function showError(msg) {
     errBox.classList.add('show');
     if (window.SDUI) SDUI.toast(msg, { type: 'error' });
 }
-function hideError() {
-    errBox.classList.remove('show');
-}
+function hideError() { errBox.classList.remove('show'); }
 
 form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -117,18 +117,18 @@ form.addEventListener('submit', async (e) => {
 
     const btn  = document.getElementById('btnLogin');
     const orig = btn.innerHTML;
-    btn.innerHTML = (window.SDUI ? SDUI.spinnerHTML('Iniciando…') : 'Iniciando…');
+    btn.innerHTML = (window.SDUI ? SDUI.spinnerHTML('Verificando…') : 'Verificando…');
     btn.disabled = true;
 
     try {
-        const res = await fetch('/login', {
+        const res = await fetch("{{ url_for('login') }}", {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ usuario, password })
         });
         const data = await res.json();
 
-        if (data.ok) {
+        if (res.ok && data.ok) {
             if (window.SDUI) SDUI.toast('¡Bienvenido!', { type: 'success', duration: 1200 });
             setTimeout(() => { window.location.href = data.redirect || '/'; }, 350);
         } else {

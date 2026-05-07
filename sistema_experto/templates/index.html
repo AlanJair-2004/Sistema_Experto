@@ -20,7 +20,7 @@
 
     <!-- SIDEBAR -->
     <div class="sidebar">
-        <div class="sidebar-brand">Salud<span>Detect</span></div>
+        <div class="sidebar-brand"><span class="brand-a">Salud</span><span class="brand-b">Detect</span></div>
 
         <nav class="sidebar-nav">
             <a href="/" class="active">
@@ -28,6 +28,9 @@
             </a>
             <a href="/evaluacion">
                 <span class="nav-icon">🩺</span> Evaluación
+            </a>
+            <a href="/chkt">
+                <span class="nav-icon">🎀</span> CHKT (Mama)
             </a>
             <a href="/historial">
                 <span class="nav-icon">📋</span> Historial
@@ -41,7 +44,7 @@
             <div class="user-info">
                 <div class="user-name">{{ nombre_actual }}</div>
                 <div class="user-role">
-                    {% if usuario_actual == 'invitado' %}Sesión invitada{% else %}@{{ usuario_actual }}{% endif %}
+                    {% if rol_actual == 'admin' %}Administrador{% elif rol_actual == 'medico' %}Médico{% else %}@{{ usuario_actual }}{% endif %}
                 </div>
             </div>
         </div>
@@ -66,15 +69,9 @@
                     <span class="greet-emoji">👋</span>
                     <span>Hola, <strong>{{ nombre_actual }}</strong></span>
                 </div>
-                {% if usuario_actual == 'invitado' %}
-                <a href="/login" class="boton-secundario top-login-btn">
-                    🔐 Iniciar sesión
-                </a>
-                {% else %}
                 <span class="status-badge">
                     <span class="status-dot"></span> Sesión activa
                 </span>
-                {% endif %}
             </div>
             {% endif %}
 

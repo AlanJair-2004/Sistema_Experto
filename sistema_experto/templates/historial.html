@@ -19,7 +19,7 @@
 <div class="layout">
 
     <div class="sidebar">
-        <div class="sidebar-brand">Salud<span>Detect</span></div>
+        <div class="sidebar-brand"><span class="brand-a">Salud</span><span class="brand-b">Detect</span></div>
 
         <nav class="sidebar-nav">
             <a href="/">
@@ -27,6 +27,9 @@
             </a>
             <a href="/evaluacion">
                 <span class="nav-icon">🩺</span> Evaluación
+            </a>
+            <a href="/chkt">
+                <span class="nav-icon">🎀</span> CHKT (Mama)
             </a>
             <a href="/historial" class="active">
                 <span class="nav-icon">📋</span> Historial
@@ -39,7 +42,7 @@
             <div class="user-info">
                 <div class="user-name">{{ nombre_actual }}</div>
                 <div class="user-role">
-                    {% if usuario_actual == 'invitado' %}Sesión invitada{% else %}@{{ usuario_actual }}{% endif %}
+                    {% if rol_actual == 'admin' %}Administrador{% elif rol_actual == 'medico' %}Médico{% else %}@{{ usuario_actual }}{% endif %}
                 </div>
             </div>
         </div>
@@ -62,13 +65,9 @@
                     <span class="greet-emoji">📋</span>
                     <span>Historial de <strong>{{ nombre_actual }}</strong></span>
                 </div>
-                {% if usuario_actual == 'invitado' %}
-                <a href="/login" class="boton-secundario top-login-btn">🔐 Iniciar sesión</a>
-                {% else %}
                 <span class="status-badge">
                     <span class="status-dot"></span> Sesión activa
                 </span>
-                {% endif %}
             </div>
             {% endif %}
 
@@ -103,27 +102,31 @@
                 <table class="historial-table">
                     <thead>
                         <tr>
-                            <th>ID</th>
-                            <th>Síntomas</th>
-                            <th>Puntaje</th>
-                            <th>Riesgo</th>
-                            <th>Recomendación</th>
-                            <th>Enfermedad</th>
-                            <th>Otras</th>
                             <th>Fecha</th>
+                            <th>Enfermedad</th>
+                            <th>Riesgo</th>
+                            <th>Puntaje</th>
+                            <th>Síntomas</th>
+                            <th>Recomendación</th>
                         </tr>
                     </thead>
                     <tbody id="historialTbody">
                         {% for registro in registros %}
                         <tr data-fecha="{{ registro.fecha }}" data-puntaje="{{ registro.puntaje }}">
-                            <td data-label="ID">{{ registro.id }}</td>
-                            <td data-label="Síntomas">{{ registro.sintomas }}</td>
-                            <td data-label="Puntaje">{{ registro.puntaje }}</td>
-                            <td data-label="Riesgo">{{ registro.nivel_riesgo }}</td>
-                            <td data-label="Recomendación">{{ registro.recomendacion }}</td>
-                            <td data-label="Enfermedad"><strong>{{ registro.enfermedad_principal }}</strong></td>
-                            <td data-label="Otras">{{ registro.enfermedades_posibles }}</td>
-                            <td data-label="Fecha">{{ registro.fecha }}</td>
+                            <td data-label="Fecha">{{ registro.fecha.strftime('%d/%m/%Y %H:%M') if registro.fecha.strftime is defined else registro.fecha }}</td>
+                            <td data-label="Enfermedad"><strong>{{ registro.enfermedad }}</strong></td>
+                            <td data-label="Riesgo">
+                                <span class="riesgo-pill riesgo-pill--{{ registro.nivel_riesgo }}">
+                                    {% if registro.nivel_riesgo == 'alto' %}🔴{% elif registro.nivel_riesgo == 'moderado' %}🟡{% else %}🟢{% endif %}
+                                    {{ registro.nivel_riesgo|capitalize }}
+                                </span>
+                            </td>
+                            <td data-label="Puntaje">
+                                {{ registro.puntaje }}/{{ registro.puntaje_maximo }}
+                                {% if registro.porcentaje is not none %}<small class="hist-pct">({{ registro.porcentaje }}%)</small>{% endif %}
+                            </td>
+                            <td data-label="Síntomas" class="hist-sintomas">{{ registro.sintomas }}</td>
+                            <td data-label="Recomendación" class="hist-recomendacion">{{ registro.recomendacion }}</td>
                         </tr>
                         {% endfor %}
                     </tbody>
