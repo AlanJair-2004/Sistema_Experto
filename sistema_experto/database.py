@@ -304,3 +304,62 @@ def borrar_todo_historial() -> bool:
     except Exception as e:
         print(f"[ERROR borrar_todo_historial] {e}")
         return False
+
+
+def obtener_resumen_dashboard(usuario_id: int) -> dict:
+    """
+    Totales del historial y última evaluación (para KPIs en /inicio).
+
+    Retorna claves: total_evaluaciones, ultima_fecha (datetime|None),
+    ultima_enfermedad, ultima_nivel_riesgo.
+    """
+    try:
+        conn = get_connection()
+        cur = conn.cursor(cursor_factory=RealDictCursor)
+        cur.execute(
+            """
+            SELECT COUNT(*)::int AS total
+            FROM   registros_evaluacion
+            WHERE  usuario_id = %s;
+            """,
+            (usuario_id,),
+        )
+        total = cur.fetchone()["total"]
+
+        cur.execute(
+            """
+            SELECT fecha, enfermedad, nivel_riesgo
+            FROM   registros_evaluacion
+            WHERE  usuario_id = %s
+            ORDER  BY fecha DESC
+            LIMIT  1;
+            """,
+            (usuario_id,),
+        )
+        ult = cur.fetchone()
+        cur.close()
+        conn.close()
+
+        if not ult:
+            return {
+                "total_evaluaciones": total,
+                "ultima_fecha": None,
+                "ultima_enfermedad": None,
+                "ultima_nivel_riesgo": None,
+            }
+
+        return {
+            "total_evaluaciones": total,
+            "ultima_fecha": ult["fecha"],
+            "ultima_enfermedad": ult["enfermedad"],
+            "ultima_nivel_riesgo": ult["nivel_riesgo"],
+        }
+
+    except Exception as e:
+        print(f"[ERROR obtener_resumen_dashboard] {e}")
+        return {
+            "total_evaluaciones": 0,
+            "ultima_fecha": None,
+            "ultima_enfermedad": None,
+            "ultima_nivel_riesgo": None,
+        }

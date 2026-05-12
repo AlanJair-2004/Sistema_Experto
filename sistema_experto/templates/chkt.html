@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CHKT — SaludDetect</title>
+    <title>Cáncer de mama — Módulo MedDetect</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='sd-layout-boot.js') }}"></script>
     <script src="{{ url_for('static', filename='nav-movil.js') }}" defer></script>
     <script src="{{ url_for('static', filename='ui.js') }}" defer></script>
 </head>
@@ -16,50 +17,190 @@
 <div class="layout">
 
     <div class="sidebar">
-        <div class="sidebar-brand"><span class="brand-a">Salud</span><span class="brand-b">Detect</span></div>
-        <nav class="sidebar-nav">
-            <a href="{{ url_for('inicio') }}"><span class="nav-icon">🏠</span> Inicio</a>
-            <a href="{{ url_for('evaluacion') }}"><span class="nav-icon">🩺</span> Evaluación</a>
-            <a href="{{ url_for('chkt') }}" class="active"><span class="nav-icon">🎀</span> CHKT (Mama)</a>
-            <a href="{{ url_for('historial') }}"><span class="nav-icon">📋</span> Historial</a>
+        <a href="{{ url_for('inicio') }}" class="sidebar-brand" aria-label="MedDetect — Inicio">
+            <span class="brand-a">Med</span><span class="brand-b">Detect</span>
+        </a>
+
+        <nav class="sidebar-nav" aria-label="Aplicación">
+            <a href="{{ url_for('inicio') }}">
+                <span class="nav-icon">🏠</span> Inicio
+            </a>
+            <a href="{{ url_for('historial') }}">
+                <span class="nav-icon">📋</span> Mis diagnósticos
+            </a>
+            <a href="{{ url_for('evaluacion') }}">
+                <span class="nav-icon">🩺</span> Nuevo diagnóstico
+            </a>
+            <hr class="sidebar-nav-divider">
+            <p class="sidebar-nav-label" id="nav-label-esp">Módulo especializado</p>
+            <a href="{{ url_for('modulos_cancer_mama') }}" class="active" aria-describedby="nav-label-esp" title="Guía y CHKT · lineamientos IMSS">
+                <span class="nav-icon">🎀</span> Cáncer de mama
+            </a>
         </nav>
 
         {% if usuario_actual %}
+        <div class="sidebar-bottom">
         <div class="user-card">
-            <div class="user-avatar">{{ nombre_actual[0]|upper }}</div>
+            <div class="user-avatar">{{ ((nombre_actual or 'Usuario')[0])|upper }}</div>
             <div class="user-info">
                 <div class="user-name">{{ nombre_actual }}</div>
                 <div class="user-role">{% if rol_actual == 'admin' %}Administrador{% elif rol_actual == 'medico' %}Médico{% else %}@{{ usuario_actual }}{% endif %}</div>
             </div>
         </div>
+        <div class="sidebar-footer">
+            <strong>Sistema experto</strong>
+            Herramienta de orientación preventiva; no sustituye el criterio médico profesional.
+        </div>
         <a href="{{ url_for('logout') }}" class="logout-link">
             <span class="nav-icon">🚪</span> Cerrar sesión
         </a>
-        {% endif %}
-
-        <div class="sidebar-footer">
-            Solo orientación preventiva.<br>No sustituye diagnóstico médico.
         </div>
+        {% else %}
+        <div class="sidebar-bottom">
+        <div class="sidebar-footer">
+            <strong>Sistema experto</strong>
+            Herramienta de orientación preventiva; no sustituye el criterio médico profesional.
+        </div>
+        </div>
+        {% endif %}
     </div>
 
     <div class="main">
         <div class="contenedor">
 
-            <h1 class="sd-anim">CHKT en línea</h1>
+            <h1 class="sd-anim">Cáncer de mama</h1>
             <p class="page-subtitle sd-anim">
-                Cuestionario del IMSS para evaluación de riesgo de cáncer de mama. Dirigido a mujeres de 20 a 69 años (Anexo 1, Guía Técnica IMSS 2021).
+                Módulo de orientación preventiva: guía breve, autoexploración y cuestionario <abbr title="Conocimientos y Hábitos de Tamizaje">CHKT</abbr> alineado con la Guía Técnica IMSS (NOM-041).
             </p>
 
-            <div class="chkt-cta-guia sd-anim">
-                <div class="chkt-cta-guia__txt">
-                    <strong>📖 Aprende a explorarte</strong>
-                    <span>Una rutina mensual de 5 minutos puede salvar tu vida.</span>
+            <section class="card modulo-cama-guia sd-anim" aria-labelledby="modulo-cama-guia-title">
+                <p class="modulo-cama-guia__eyebrow">Qué hay en este módulo</p>
+                <h2 id="modulo-cama-guia-title" class="modulo-cama-guia__title">Prevención y riesgo</h2>
+                <p class="modulo-cama-guia__lead">
+                    El tamizaje y la detección temprana mejoran el pronóstico. Aquí reunimos materiales educativos y el cuestionario de factores de riesgo usado en el programa (mujeres 20–69 años, Anexo 1).
+                </p>
+                <ul class="modulo-cama-guia__list">
+                    <li><strong>Autoexploración</strong> — guía paso a paso con material de la campaña oficial (<a href="#guia-chequeo">ver abajo</a>).</li>
+                    <li><strong>Mastografía</strong> — recuerda que la indicación y periodicidad las define tu médico según edad y factores.</li>
+                    <li><strong>CHKT</strong> — cinco preguntas sí/no para una estimación orientativa de nivel de riesgo; no sustituye valoración clínica.</li>
+                </ul>
+                <div class="modulo-cama-guia__actions">
+                    <a href="#chkt-cuestionario" class="boton-secundario">Ir al cuestionario CHKT</a>
+                    <a href="{{ url_for('evaluacion') }}" class="md-btn md-btn-primary md-btn-sm">Evaluación general de síntomas</a>
                 </div>
-                <button type="button" id="btnGuiaAutoexp" class="boton chkt-guia-btn">
-                    Ver guía de autoexploración
-                </button>
-            </div>
+            </section>
 
+            <section id="guia-chequeo" class="chkt-chequeo-guia sd-anim" aria-labelledby="titulo-guia-chequeo">
+                <nav class="chkt-breadcrumb" aria-label="Ubicación en el módulo">
+                    <a href="{{ url_for('inicio') }}">Inicio</a>
+                    <span class="chkt-breadcrumb__sep" aria-hidden="true">›</span>
+                    <span>Cáncer de mama</span>
+                    <span class="chkt-breadcrumb__sep" aria-hidden="true">›</span>
+                    <span>Chequeo / Autoexploración</span>
+                </nav>
+
+                <header class="chkt-chequeo-guia__hero">
+                    <h2 id="titulo-guia-chequeo" class="chkt-chequeo-guia__title">Chequeo / Autoexploración de mama</h2>
+                    <p class="chkt-chequeo-guia__lead">
+                        Realiza este chequeo una vez al mes, idealmente 5 a 7 días después de tu período menstrual, cuando las mamas suelen estar menos sensibles.
+                    </p>
+                </header>
+
+                <div class="chkt-chequeo-alert" role="note">
+                    <span class="chkt-chequeo-alert__icon" aria-hidden="true">🛡️</span>
+                    <p class="chkt-chequeo-alert__txt">
+                        La autoexploración <strong>no sustituye</strong> una consulta médica ni estudios de imagen indicados por tu médico. Si notas algo inusual, acude a valoración profesional.
+                    </p>
+                </div>
+
+                <h3 class="chkt-chequeo-pasos-h">¿Cómo realizar el chequeo?</h3>
+                <div class="chkt-pasos-grid">
+                    <article class="chkt-paso-card">
+                        <div class="chkt-paso-card__head">
+                            <span class="chkt-paso-card__num" aria-hidden="true">1</span>
+                            <h4 class="chkt-paso-card__title">Observación</h4>
+                        </div>
+                        <div class="chkt-paso-card__illu">
+                            <img src="{{ url_for('static', filename='img/autoexploracion/1_Observacion.png') }}" alt="Paso 1: frente al espejo, brazos a los lados" width="280" height="200" loading="lazy">
+                        </div>
+                        <p class="chkt-paso-card__txt">Frente a un espejo, con los brazos a los lados, observa tus senos.</p>
+                    </article>
+                    <article class="chkt-paso-card">
+                        <div class="chkt-paso-card__head">
+                            <span class="chkt-paso-card__num" aria-hidden="true">2</span>
+                            <h4 class="chkt-paso-card__title">Palpación en el espejo</h4>
+                        </div>
+                        <div class="chkt-paso-card__illu">
+                            <img src="{{ url_for('static', filename='img/autoexploracion/2_Palpacion_espejo.png') }}" alt="Paso 2: manos en la cintura frente al espejo" width="280" height="200" loading="lazy">
+                        </div>
+                        <p class="chkt-paso-card__txt">Con las manos en la cintura, observa detalladamente tus senos.</p>
+                    </article>
+                    <article class="chkt-paso-card">
+                        <div class="chkt-paso-card__head">
+                            <span class="chkt-paso-card__num" aria-hidden="true">3</span>
+                            <h4 class="chkt-paso-card__title">Palpación acostada</h4>
+                        </div>
+                        <div class="chkt-paso-card__illu">
+                            <img src="{{ url_for('static', filename='img/autoexploracion/3_Palpacion_acostada.png') }}" alt="Paso 3: exploración acostada, mano cruzada" width="280" height="200" loading="lazy">
+                        </div>
+                        <p class="chkt-paso-card__txt">Acostada, explora con la mano derecha el seno izquierdo y viceversa.</p>
+                    </article>
+                    <article class="chkt-paso-card">
+                        <div class="chkt-paso-card__head">
+                            <span class="chkt-paso-card__num" aria-hidden="true">4</span>
+                            <h4 class="chkt-paso-card__title">Palpación de pie</h4>
+                        </div>
+                        <div class="chkt-paso-card__illu">
+                            <img src="{{ url_for('static', filename='img/autoexploracion/4_Palpacion_de_pie.png') }}" alt="Paso 4: de pie, brazo elevado, palpación" width="280" height="200" loading="lazy">
+                        </div>
+                        <p class="chkt-paso-card__txt">De pie, repite la palpación para detectar cualquier cambio.</p>
+                    </article>
+                    <article class="chkt-paso-card">
+                        <div class="chkt-paso-card__head">
+                            <span class="chkt-paso-card__num" aria-hidden="true">5</span>
+                            <h4 class="chkt-paso-card__title">Revisión de axilas</h4>
+                        </div>
+                        <div class="chkt-paso-card__illu">
+                            <img src="{{ url_for('static', filename='img/autoexploracion/5_Revision_axilas.png') }}" alt="Paso 5: exploración de las axilas" width="280" height="200" loading="lazy">
+                        </div>
+                        <p class="chkt-paso-card__txt">Explora ambas axilas con los dedos en busca de bultos o cambios.</p>
+                    </article>
+                </div>
+
+                <div class="chkt-chequeo-bottom">
+                    <div class="chkt-buscar">
+                        <h4 class="chkt-buscar__title">¿Qué debes buscar?</h4>
+                        <ul class="chkt-buscar__list">
+                            <li>Bulto o nódulo persistente.</li>
+                            <li>Cambio reciente en tamaño o forma de una mama.</li>
+                            <li>Hoyuelos, retractiones o engrosamiento de piel.</li>
+                            <li>Enrojecimiento o descamación que no mejora.</li>
+                            <li>Secreción por el pezón (salvo en lactancia, si aplica).</li>
+                            <li>Dolor localizado que no cede en el ciclo.</li>
+                        </ul>
+                    </div>
+                    <div class="chkt-info-stack">
+                        <div class="chkt-info-box chkt-info-box--info">
+                            <strong>Importante</strong>
+                            La mayoría de los hallazgos no son cáncer; aun así, conviene que un médico o enfermera familiar los valoren. Te ayudará llevar un calendario de tus revisiones.
+                        </div>
+                        <div class="chkt-info-box chkt-info-box--caution">
+                            <strong>Si detectas algo inusual</strong>
+                            No te alarmes, pero <strong>no pospongas</strong> la consulta: agenda valoración en tu unidad de salud o con tu médico tratante.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chkt-registrar-wrap">
+                    <a href="#chkt-cuestionario" class="chkt-registrar-btn">📋 Registrar mis hallazgos — ir al cuestionario CHKT</a>
+                </div>
+            </section>
+
+            <div id="chkt-cuestionario" class="modulo-cama-chkt-anchor">
+            <h2 class="chkt-seccion-titulo sd-anim">CHKT en línea</h2>
+            <p class="page-subtitle sd-anim" style="margin-top:6px;margin-bottom:18px">
+                Cuestionario del IMSS para evaluación de riesgo de cáncer de mama (Anexo 1, Guía Técnica 2021). Responde todas las preguntas.
+            </p>
             <form id="chktForm" class="card sd-anim">
 
                 <div class="chkt-pregunta">
@@ -153,6 +294,7 @@
                     </button>
                 </div>
             </form>
+            </div>
 
             <div id="chktResultado" class="card chkt-resultado sd-anim" hidden>
                 <div class="chkt-resultado__header">
@@ -171,35 +313,6 @@
         </div>
     </div>
 
-</div>
-
-<!-- ====================================================
-     MODAL: GUÍA DE AUTOEXPLORACIÓN
-     ==================================================== -->
-<div id="autoexpModal" class="sd-modal__backdrop sd-modal__backdrop--gallery" hidden>
-    <div class="sd-modal sd-modal--gallery" role="dialog" aria-modal="true" aria-labelledby="autoexpTitulo">
-        <button type="button" class="autoexp-close" id="autoexpClose" aria-label="Cerrar guía">×</button>
-
-        <h3 class="sd-modal__title autoexp-titulo" id="autoexpTitulo">—</h3>
-
-        <div class="autoexp-imagen-wrap">
-            <img id="autoexpImg" src="" alt="" loading="eager">
-        </div>
-
-        <div class="autoexp-controles">
-            <button type="button" id="autoexpAnt" class="boton-secundario autoexp-nav-btn">
-                ← Anterior
-            </button>
-            <span class="autoexp-pag" id="autoexpPag">1 / 10</span>
-            <button type="button" id="autoexpSig" class="boton autoexp-nav-btn">
-                Siguiente →
-            </button>
-        </div>
-
-        <p class="autoexp-fuente">
-            Imágenes: campaña de prevención <em>Autoexploración mamaria</em> · Salud Digna / IMSS.
-        </p>
-    </div>
 </div>
 
 <a href="{{ url_for('evaluacion') }}" class="fab" aria-label="Evaluación general">
@@ -269,7 +382,7 @@ form.addEventListener('submit', async (e) => {
     btn.disabled = true;
 
     try {
-        const res  = await fetch("{{ url_for('chkt') }}", {
+        const res  = await fetch("{{ url_for('modulos_cancer_mama') }}", {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload),
@@ -304,89 +417,6 @@ form.addEventListener('submit', async (e) => {
         btn.innerHTML = orig;
         btn.disabled = false;
     }
-});
-
-
-/* ====================================================
-   GUÍA DE AUTOEXPLORACIÓN — modal galería
-   ==================================================== */
-const PASOS_AUTOEXP = [
-    { src: "{{ url_for('static', filename='img/autoexploracion/1_Autoexploracion-Mamaria.png') }}",
-      titulo: "¿Qué es la autoexploración mamaria?" },
-    { src: "{{ url_for('static', filename='img/autoexploracion/2_Por-que-es-importante.png') }}",
-      titulo: "¿Por qué es importante?" },
-    { src: "{{ url_for('static', filename='img/autoexploracion/3_Paso-1-Preparate.png') }}",
-      titulo: "Paso 1: Prepárate" },
-    { src: "{{ url_for('static', filename='img/autoexploracion/4_Paso-2-Observa.png') }}",
-      titulo: "Paso 2: Observa frente al espejo" },
-    { src: "{{ url_for('static', filename='img/autoexploracion/5_Posiciones-frente-al-espejo.png') }}",
-      titulo: "Posiciones frente al espejo" },
-    { src: "{{ url_for('static', filename='img/autoexploracion/6_Paso-3-Explorate-de-pie.png') }}",
-      titulo: "Paso 3: Explórate de pie" },
-    { src: "{{ url_for('static', filename='img/autoexploracion/7_Paso-4-Explorate-acostada.png') }}",
-      titulo: "Paso 4: Explórate acostada" },
-    { src: "{{ url_for('static', filename='img/autoexploracion/8_Cuando-acudir-al-medico.png') }}",
-      titulo: "¿Cuándo acudir al médico?" },
-    { src: "{{ url_for('static', filename='img/autoexploracion/9_Resumen-Tu-rutina-mensual.png') }}",
-      titulo: "Resumen — tu rutina mensual" },
-    { src: "{{ url_for('static', filename='img/autoexploracion/10_Mas-Informacion.png') }}",
-      titulo: "Más información" },
-];
-
-const modal       = document.getElementById('autoexpModal');
-const modalImg    = document.getElementById('autoexpImg');
-const modalTitulo = document.getElementById('autoexpTitulo');
-const modalPag    = document.getElementById('autoexpPag');
-const btnAnt      = document.getElementById('autoexpAnt');
-const btnSig      = document.getElementById('autoexpSig');
-const btnCerrar   = document.getElementById('autoexpClose');
-const btnAbrir    = document.getElementById('btnGuiaAutoexp');
-
-let pasoActual = 0;
-
-function mostrarPaso(i) {
-    pasoActual = Math.max(0, Math.min(PASOS_AUTOEXP.length - 1, i));
-    const p = PASOS_AUTOEXP[pasoActual];
-    modalImg.src = p.src;
-    modalImg.alt = p.titulo;
-    modalTitulo.textContent = p.titulo;
-    modalPag.textContent = (pasoActual + 1) + ' / ' + PASOS_AUTOEXP.length;
-    btnAnt.disabled = pasoActual === 0;
-    btnSig.disabled = pasoActual === PASOS_AUTOEXP.length - 1;
-}
-
-let pasosPrecargados = false;
-function abrirGuia() {
-    modal.hidden = false;
-    document.documentElement.classList.add('drawer-open');
-    requestAnimationFrame(() => modal.classList.add('is-shown'));
-    mostrarPaso(0);
-    if (!pasosPrecargados) {
-        PASOS_AUTOEXP.forEach(p => { const i = new Image(); i.src = p.src; });
-        pasosPrecargados = true;
-    }
-}
-
-function cerrarGuia() {
-    modal.classList.remove('is-shown');
-    modal.classList.add('is-hiding');
-    document.documentElement.classList.remove('drawer-open');
-    setTimeout(() => {
-        modal.hidden = true;
-        modal.classList.remove('is-hiding');
-    }, 220);
-}
-
-btnAbrir.addEventListener('click', abrirGuia);
-btnCerrar.addEventListener('click', cerrarGuia);
-btnAnt.addEventListener('click', () => mostrarPaso(pasoActual - 1));
-btnSig.addEventListener('click', () => mostrarPaso(pasoActual + 1));
-modal.addEventListener('click', (e) => { if (e.target === modal) cerrarGuia(); });
-document.addEventListener('keydown', (e) => {
-    if (modal.hidden) return;
-    if (e.key === 'Escape')     cerrarGuia();
-    if (e.key === 'ArrowLeft')  mostrarPaso(pasoActual - 1);
-    if (e.key === 'ArrowRight') mostrarPaso(pasoActual + 1);
 });
 </script>
 

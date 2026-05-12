@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 380" role="img" aria-labelledby="t d">
+  <title id="t">Ilustraci�n MedDetect</title>
+  <desc id="d">Figuras abstractas de salud y prevenci�n con acentos en rosa.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#fff1f6"/>
+      <stop offset="55%" style="stop-color:#ffffff"/>
+      <stop offset="100%" style="stop-color:#fce7f3"/>
+    </linearGradient>
+    <linearGradient id="ribbon" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#ec4899"/>
+      <stop offset="100%" style="stop-color:#db2777"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="380" rx="28" fill="url(#bg)"/>
+  <circle cx="380" cy="72" r="48" fill="#ec4899" opacity="0.12"/>
+  <circle cx="96" cy="300" r="64" fill="#8b5cf6" opacity="0.08"/>
+  <!-- ECG line -->
+  <path d="M52 214h56l18-48 22 96 28-130 24 130 20-58h76l18 38h96"
+        fill="none" stroke="#ec4899" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.35"/>
+  <!-- Ribbon loop simplified -->
+  <path d="M268 118c-36-18-72 8-84 44-10 32 4 68 40 84 28 12 58 4 76-16 20-22 24-54 8-78-14-22-40-34-40-34z"
+        fill="url(#ribbon)" opacity="0.92"/>
+  <path d="M232 132c-8 28 8 58 36 72l-8 36c-20-10-38-28-46-52" fill="none" stroke="#be185d" stroke-width="4" stroke-linecap="round" opacity="0.5"/>
+  <!-- Person silhouette (abstract) -->
+  <ellipse cx="210" cy="248" rx="56" ry="72" fill="#1e293b" opacity="0.06"/>
+  <circle cx="210" cy="168" r="36" fill="#334155" opacity="0.15"/>
+  <path d="M210 204v88c0 0 48 8 72-16" fill="none" stroke="#334155" stroke-width="12" stroke-linecap="round" opacity="0.12"/>
+  <text x="240" y="340" font-family="system-ui,sans-serif" font-size="13" fill="#64748b" opacity="0.7">Prevenci�n � IMSS</text>
+</svg>

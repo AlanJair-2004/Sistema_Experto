@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Styleguide — MedDetect</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        /* Estilos solo de esta página, no del Design System.
+           Sirven para layout/orden de los ejemplos. */
+        body.sg {
+            font-family: var(--md-font-sans);
+            background: var(--surface-2);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 32px;
+        }
+        .sg-wrap   { max-width: 1100px; margin: 0 auto; }
+        .sg-hero   {
+            background: linear-gradient(135deg, var(--md-pink-500), var(--md-pink-700));
+            color: white;
+            padding: 32px;
+            border-radius: var(--md-radius-2xl);
+            margin-bottom: 32px;
+            box-shadow: var(--md-shadow-pink);
+        }
+        .sg-hero h1 {
+            font-family: var(--md-font-display);
+            font-size: var(--md-text-4xl);
+            margin: 0 0 8px;
+            letter-spacing: -.03em;
+            line-height: 1;
+        }
+        .sg-hero p { opacity: .9; margin: 0; font-size: var(--md-text-lg); }
+
+        .sg-section {
+            background: var(--surface);
+            border: 1px solid var(--border-soft);
+            border-radius: var(--md-radius-xl);
+            padding: 28px;
+            margin-bottom: 24px;
+        }
+        .sg-section > h2 {
+            font-family: var(--md-font-display);
+            font-size: var(--md-text-xl);
+            color: var(--text-primary);
+            margin: 0 0 4px;
+        }
+        .sg-section > p.sg-lead {
+            font-size: var(--md-text-sm);
+            color: var(--text-secondary);
+            margin: 0 0 20px;
+        }
+
+        /* Paleta */
+        .sg-swatch {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border-soft);
+            font-size: var(--md-text-sm);
+        }
+        .sg-swatch:last-child { border: 0; }
+        .sg-chip {
+            width: 56px; height: 40px;
+            border-radius: var(--md-radius-sm);
+            border: 1px solid rgba(15,23,42,.08);
+            flex-shrink: 0;
+        }
+        .sg-swatch code {
+            font-family: var(--md-font-mono);
+            font-size: var(--md-text-xs);
+            background: var(--surface-3);
+            padding: 2px 6px;
+            border-radius: var(--md-radius-xs);
+            color: var(--text-secondary);
+        }
+
+        /* Tipografía */
+        .sg-type-row {
+            display: flex;
+            align-items: baseline;
+            gap: 20px;
+            padding: 10px 0;
+            border-bottom: 1px dashed var(--border-soft);
+        }
+        .sg-type-row:last-child { border: 0; }
+        .sg-type-row code {
+            font-family: var(--md-font-mono);
+            font-size: var(--md-text-xs);
+            color: var(--text-muted-new);
+            min-width: 130px;
+        }
+    </style>
+</head>
+<body class="sg">
+
+<div class="sg-wrap">
+
+    <!-- HERO -->
+    <div class="sg-hero">
+        <h1>MedDetect · Design System v1</h1>
+        <p>Styleguide — Fase 1: tokens, tipografía y componentes base</p>
+    </div>
+
+    <!-- TIPOGRAFÍA -->
+    <section class="sg-section">
+        <h2>Tipografía</h2>
+        <p class="sg-lead">Plus Jakarta Sans como tipografía principal. JetBrains Mono para código.</p>
+
+        <div class="sg-type-row">
+            <code>md-text-4xl</code>
+            <span class="md-text-4xl md-font-display">Detección temprana.</span>
+        </div>
+        <div class="sg-type-row">
+            <code>md-text-3xl</code>
+            <span class="md-text-3xl md-font-display">Cáncer de mama</span>
+        </div>
+        <div class="sg-type-row">
+            <code>md-text-2xl</code>
+            <span class="md-text-2xl">Información básica</span>
+        </div>
+        <div class="sg-type-row">
+            <code>md-text-xl</code>
+            <span class="md-text-xl">Resultado del diagnóstico</span>
+        </div>
+        <div class="sg-type-row">
+            <code>md-text-base</code>
+            <span class="md-text-base">El sistema experto evalúa tus síntomas y los compara contra una base de conocimiento médico.</span>
+        </div>
+        <div class="sg-type-row">
+            <code>md-text-sm muted</code>
+            <span class="md-text-sm md-text-muted">Tu información está protegida. Privacidad y seguridad garantizadas.</span>
+        </div>
+        <div class="sg-type-row">
+            <code>md-font-mono</code>
+            <span class="md-text-sm md-font-mono">evaluar_todas_las_enfermedades(sintomas, edad=55)</span>
+        </div>
+    </section>
+
+    <!-- PALETA PRIMARIA -->
+    <section class="sg-section">
+        <h2>Paleta rosa (acento de marca)</h2>
+        <p class="sg-lead">Se usa para CTA principales, branding y la sección "Cáncer de mama".</p>
+
+        <div class="sg-swatch"><div class="sg-chip" style="background:var(--md-pink-50)"></div>  <code>--md-pink-50</code>  <span>Fondo de sección suave</span></div>
+        <div class="sg-swatch"><div class="sg-chip" style="background:var(--md-pink-100)"></div> <code>--md-pink-100</code> <span>Pills, badges, hover suave</span></div>
+        <div class="sg-swatch"><div class="sg-chip" style="background:var(--md-pink-200)"></div> <code>--md-pink-200</code> <span>Bordes suaves</span></div>
+        <div class="sg-swatch"><div class="sg-chip" style="background:var(--md-pink-300)"></div> <code>--md-pink-300</code> <span>Ilustraciones decorativas</span></div>
+        <div class="sg-swatch"><div class="sg-chip" style="background:var(--md-pink-400)"></div> <code>--md-pink-400</code> <span>Iconos secundarios</span></div>
+        <div class="sg-swatch"><div class="sg-chip" style="background:var(--md-pink-500)"></div> <code>--md-pink-500</code> <span><strong>CTA principal</strong> (var --primary)</span></div>
+        <div class="sg-swatch"><div class="sg-chip" style="background:var(--md-pink-600)"></div> <code>--md-pink-600</code> <span>Hover de CTA</span></div>
+        <div class="sg-swatch"><div class="sg-chip" style="background:var(--md-pink-700)"></div> <code>--md-pink-700</code> <span>Active / texto sobre rosa claro</span></div>
+        <div class="sg-swatch"><div class="sg-chip" style="background:var(--md-pink-800)"></div> <code>--md-pink-800</code> <span>Acento profundo</span></div>
+    </section>
+
+    <!-- PALETA NEUTRA -->
+    <section class="sg-section">
+        <h2>Paleta neutra (slate)</h2>
+        <p class="sg-lead">Color base de toda la UI. Reduce la fatiga visual cuando el rosa no es necesario.</p>
+
+        <div class="sg-swatch"><div class="sg-chip" style="background:var(--md-slate-50)"></div>  <code>--md-slate-50</code>  <span>Fondo de página (--surface-2)</span></div>
+        <div class="sg-swatch"><div class="sg-chip" style="background:var(--md-slate-100)"></div> <code>--md-slate-100</code> <span>Hover suave, separadores (--surface-3)</span></div>
+        <div class="sg-swatch"><div class="sg-chip" style="background:var(--md-slate-200)"></div> <code>--md-slate-200</code> <span>Bordes (--border-soft)</span></div>
+        <div class="sg-swatch"><div class="sg-chip" style="background:var(--md-slate-300)"></div> <code>--md-slate-300</code> <span>Bordes fuertes (--border-strong)</span></div>
+        <div class="sg-swatch"><div class="sg-chip" style="background:var(--md-slate-400)"></div> <code>--md-slate-400</code> <span>Texto muted (--text-muted-new)</span></div>
+        <div class="sg-swatch"><div class="sg-chip" style="background:var(--md-slate-600)"></div> <code>--md-slate-600</code> <span>Texto secundario (--text-secondary)</span></div>
+        <div class="sg-swatch"><div class="sg-chip" style="background:var(--md-slate-900)"></div> <code>--md-slate-900</code> <span>Texto principal (--text-primary)</span></div>
+    </section>
+
+    <!-- COLORES TEMÁTICOS -->
+    <section class="sg-section">
+        <h2>Colores temáticos por enfermedad</h2>
+        <p class="sg-lead">Cada enfermedad evaluable del motor tiene un color asignado para diferenciarlas en cards y resultados.</p>
+
+        <div class="md-grid md-grid-4" style="gap:12px">
+            <div class="md-card" style="border-left:4px solid var(--md-disease-cama)">    <strong>🎀 Cáncer de mama</strong></div>
+            <div class="md-card" style="border-left:4px solid var(--md-disease-corazon)"> <strong>🫀 Corazón</strong></div>
+            <div class="md-card" style="border-left:4px solid var(--md-disease-diabetes)"><strong>🩸 Diabetes</strong></div>
+            <div class="md-card" style="border-left:4px solid var(--md-disease-resp)">    <strong>🫁 Influenza / EPOC</strong></div>
+            <div class="md-card" style="border-left:4px solid var(--md-disease-higado)">  <strong>🟡 Hígado</strong></div>
+            <div class="md-card" style="border-left:4px solid var(--md-disease-cerebro)"> <strong>🧠 Cerebrovascular</strong></div>
+            <div class="md-card" style="border-left:4px solid var(--md-disease-renal)">   <strong>💧 Renal</strong></div>
+            <div class="md-card" style="border-left:4px solid var(--md-disease-hta)">     <strong>📈 Hipertensión</strong></div>
+        </div>
+    </section>
+
+    <!-- BOTONES -->
+    <section class="sg-section">
+        <h2>Botones</h2>
+        <p class="sg-lead">Pill shape, sombra rosa en CTA principal, transición sutil al hover.</p>
+
+        <div class="md-row" style="flex-wrap:wrap; gap:12px">
+            <button class="md-btn md-btn-primary">Comenzar evaluación</button>
+            <button class="md-btn md-btn-ghost">Ya tengo cuenta</button>
+            <button class="md-btn md-btn-pink-soft">Más información</button>
+            <button class="md-btn md-btn-primary md-btn-sm">Pequeño</button>
+            <button class="md-btn md-btn-primary md-btn-lg">Iniciar diagnóstico →</button>
+        </div>
+    </section>
+
+    <!-- CARDS -->
+    <section class="sg-section">
+        <h2>Cards</h2>
+        <p class="sg-lead">Tres variantes: básica, con hover-lift y la rosa para secciones de CaMa.</p>
+
+        <div class="md-grid md-grid-3">
+            <div class="md-card">
+                <h3 class="md-text-lg" style="margin:0 0 6px">Card básica</h3>
+                <p class="md-text-sm md-text-muted" style="margin:0">Borde gris suave, sombra mínima. Para contenido estándar.</p>
+            </div>
+            <div class="md-card md-card--hover">
+                <h3 class="md-text-lg" style="margin:0 0 6px">Card con hover</h3>
+                <p class="md-text-sm md-text-muted" style="margin:0">Pasa el cursor encima — sube 2px y aumenta la sombra.</p>
+            </div>
+            <div class="md-card md-card--pink">
+                <h3 class="md-text-lg md-text-pink" style="margin:0 0 6px">Card rosa</h3>
+                <p class="md-text-sm md-text-muted" style="margin:0">Gradiente rosa muy suave. Para secciones de Cáncer de mama.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- STAT CARDS (KPIs) -->
+    <section class="sg-section">
+        <h2>Stat cards (dashboard)</h2>
+        <p class="sg-lead">Los KPIs del nuevo dashboard. En F4 se conectan con datos reales del usuario.</p>
+
+        <div class="md-grid md-grid-4">
+            <div class="md-stat-card">
+                <div class="md-stat-card__icon">📋</div>
+                <div>
+                    <div class="md-stat-card__value">3</div>
+                    <div class="md-stat-card__label">Diagnósticos realizados</div>
+                </div>
+            </div>
+            <div class="md-stat-card">
+                <div class="md-stat-card__icon">📅</div>
+                <div>
+                    <div class="md-stat-card__value">15 May</div>
+                    <div class="md-stat-card__label">Último diagnóstico</div>
+                </div>
+            </div>
+            <div class="md-stat-card">
+                <div class="md-stat-card__icon" style="background:var(--md-success-soft);color:var(--md-success)">✓</div>
+                <div>
+                    <div class="md-stat-card__value">Sin riesgo</div>
+                    <div class="md-stat-card__label">Estado general</div>
+                </div>
+            </div>
+            <div class="md-stat-card">
+                <div class="md-stat-card__icon" style="background:var(--md-warning-soft);color:var(--md-warning)">⏳</div>
+                <div>
+                    <div class="md-stat-card__value">1 pendiente</div>
+                    <div class="md-stat-card__label">Consulta sin terminar</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PILLS -->
+    <section class="sg-section">
+        <h2>Pills / Badges</h2>
+        <p class="sg-lead">Para etiquetas, estados y categorías.</p>
+
+        <div class="md-row" style="flex-wrap:wrap; gap:8px">
+            <span class="md-pill">Neutral</span>
+            <span class="md-pill md-pill--pink">Cáncer de mama</span>
+            <span class="md-pill md-pill--success">✓ Completado</span>
+            <span class="md-pill md-pill--warning">⚠ Pendiente</span>
+            <span class="md-pill md-pill--danger">● Riesgo alto</span>
+            <span class="md-pill md-pill--info">ℹ Información</span>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <section class="sg-section" style="text-align:center; color:var(--text-muted-new)">
+        <p class="md-text-sm" style="margin:0">
+            <span class="md-text-pink"><strong>MedDetect</strong></span> · Design System v1
+            <br>
+            Fase 1 completada. Próximo: F2 — Landing page pública.
+        </p>
+    </section>
+
+</div>
+
+</body>
+</html>

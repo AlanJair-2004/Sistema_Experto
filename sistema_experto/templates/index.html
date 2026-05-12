@@ -3,10 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Inicio — SaludDetect</title>
-    <link rel="stylesheet" href="/static/style.css">
-    <script src="/static/nav-movil.js" defer></script>
-    <script src="/static/ui.js" defer></script>
+    <title>Inicio — MedDetect</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='sd-layout-boot.js') }}"></script>
+    <script src="{{ url_for('static', filename='nav-movil.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='ui.js') }}" defer></script>
 </head>
 <body>
     
@@ -20,27 +21,32 @@
 
     <!-- SIDEBAR -->
     <div class="sidebar">
-        <div class="sidebar-brand"><span class="brand-a">Salud</span><span class="brand-b">Detect</span></div>
+        <a href="{{ url_for('inicio') }}" class="sidebar-brand" aria-label="MedDetect — Inicio">
+            <span class="brand-a">Med</span><span class="brand-b">Detect</span>
+        </a>
 
-        <nav class="sidebar-nav">
-            <a href="/" class="active">
+        <nav class="sidebar-nav" aria-label="Aplicación">
+            <a href="{{ url_for('inicio') }}" class="active">
                 <span class="nav-icon">🏠</span> Inicio
             </a>
-            <a href="/evaluacion">
-                <span class="nav-icon">🩺</span> Evaluación
+            <a href="{{ url_for('historial') }}">
+                <span class="nav-icon">📋</span> Mis diagnósticos
             </a>
-            <a href="/chkt">
-                <span class="nav-icon">🎀</span> CHKT (Mama)
+            <a href="{{ url_for('evaluacion') }}">
+                <span class="nav-icon">🩺</span> Nuevo diagnóstico
             </a>
-            <a href="/historial">
-                <span class="nav-icon">📋</span> Historial
+            <hr class="sidebar-nav-divider">
+            <p class="sidebar-nav-label" id="nav-label-esp">Módulo especializado</p>
+            <a href="{{ url_for('modulos_cancer_mama') }}" aria-describedby="nav-label-esp" title="Guía y CHKT · lineamientos IMSS">
+                <span class="nav-icon">🎀</span> Cáncer de mama
             </a>
         </nav>
 
-        <!-- USER CARD + LOGOUT -->
+        <!-- Bloque inferior (mockup PDF: usuario → sistema experto → cerrar sesión) -->
         {% if usuario_actual %}
+        <div class="sidebar-bottom">
         <div class="user-card">
-            <div class="user-avatar">{{ nombre_actual[0]|upper }}</div>
+            <div class="user-avatar">{{ ((nombre_actual or 'Usuario')[0])|upper }}</div>
             <div class="user-info">
                 <div class="user-name">{{ nombre_actual }}</div>
                 <div class="user-role">
@@ -48,14 +54,23 @@
                 </div>
             </div>
         </div>
-        <a href="/logout" class="logout-link">
+        <div class="sidebar-footer">
+            <strong>Sistema experto</strong>
+            Herramienta de orientación preventiva; no sustituye el criterio médico profesional.
+        </div>
+        <a href="{{ url_for('logout') }}" class="logout-link">
             <span class="nav-icon">🚪</span> Cerrar sesión
         </a>
+        </div>
+        {% else %}
+        <div class="sidebar-bottom">
+        <div class="sidebar-footer">
+            <strong>Sistema experto</strong>
+            Herramienta de orientación preventiva; no sustituye el criterio médico profesional.
+        </div>
+        </div>
         {% endif %}
 
-        <div class="sidebar-footer">
-            Solo orientación preventiva.<br>No sustituye diagnóstico médico.
-        </div>
     </div>
 
     <!-- CONTENIDO -->
@@ -75,14 +90,97 @@
             </div>
             {% endif %}
 
+            {% if usuario_actual %}
+            <section class="dashboard-shell sd-anim" aria-labelledby="dash-kpis-title">
+                <h2 id="dash-kpis-title" class="visually-hidden">Resumen de tu actividad</h2>
+
+                <div class="dashboard-kpis">
+                    <article class="md-stat-card dashboard-kpi">
+                        <div class="md-stat-card__icon" aria-hidden="true">📋</div>
+                        <div>
+                            <div class="md-stat-card__value">{{ dashboard.total_evaluaciones }}</div>
+                            <div class="md-stat-card__label">Evaluaciones guardadas</div>
+                        </div>
+                    </article>
+                    <article class="md-stat-card dashboard-kpi">
+                        <div class="md-stat-card__icon" aria-hidden="true">🗓️</div>
+                        <div>
+                            <div class="md-stat-card__value">{% if dashboard_ultima_fmt %}{{ dashboard_ultima_fmt }}{% else %}—{% endif %}</div>
+                            <div class="md-stat-card__label">Última consulta</div>
+                            {% if dashboard_dias_desde_ultima is not none %}
+                            <div class="dashboard-kpi-note">Hace {{ dashboard_dias_desde_ultima }} día{% if dashboard_dias_desde_ultima != 1 %}s{% endif %}</div>
+                            {% endif %}
+                        </div>
+                    </article>
+                    <article class="md-stat-card dashboard-kpi">
+                        <div class="md-stat-card__icon" aria-hidden="true">⚕️</div>
+                        <div>
+                            <div class="md-stat-card__value">
+                                {% if dashboard.ultima_nivel_riesgo %}
+                                    {{ dashboard.ultima_nivel_riesgo|truncate(20, true, '…') }}
+                                {% else %}—{% endif %}
+                            </div>
+                            <div class="md-stat-card__label">Último nivel (resultado principal)</div>
+                            {% if dashboard.ultima_enfermedad %}
+                            <div class="dashboard-kpi-note">{{ dashboard.ultima_enfermedad|truncate(40, true, '…') }}</div>
+                            {% endif %}
+                        </div>
+                    </article>
+                    <article class="md-stat-card dashboard-kpi">
+                        <div class="md-stat-card__icon" aria-hidden="true">🧬</div>
+                        <div>
+                            <div class="md-stat-card__value">{{ motor_stats.num_enfermedades }} · {{ motor_stats.num_sintomas }}</div>
+                            <div class="md-stat-card__label">Patologías · síntomas en el motor</div>
+                            <div class="dashboard-kpi-note">Cifras actualizadas desde la base de conocimiento</div>
+                        </div>
+                    </article>
+                </div>
+
+                <div class="consulta-borrador md-card" id="consultaBorrador" hidden>
+                    <div class="consulta-borrador__row">
+                        <span class="consulta-borrador__icon" aria-hidden="true">📝</span>
+                        <div>
+                            <h3 class="consulta-borrador__title">Evaluación sin terminar</h3>
+                            <p class="consulta-borrador__txt">Hay síntomas guardados en este navegador. Continúa el cuestionario donde lo dejaste.</p>
+                        </div>
+                        <a href="{{ url_for('evaluacion') }}" class="md-btn md-btn-primary md-btn-sm">Continuar borrador</a>
+                    </div>
+                </div>
+
+                <div class="consulta-pendiente consulta-pendiente--{{ consulta_estado }}" role="status">
+                    <div class="consulta-pendiente__icon" aria-hidden="true">
+                        {% if consulta_estado == 'primera' %}🩺{% elif consulta_estado == 'recordatorio' %}⏰{% else %}✅{% endif %}
+                    </div>
+                    <div class="consulta-pendiente__body">
+                        {% if consulta_estado == 'primera' %}
+                        <h3 class="consulta-pendiente__title">Consulta pendiente: primera evaluación</h3>
+                        <p class="consulta-pendiente__lead">Aún no registras evaluaciones en tu cuenta. Una primera consulta orientativa ayuda a documentar tu línea base preventiva. Recuerda: no sustituye la valoración de un profesional de salud.</p>
+                        {% elif consulta_estado == 'recordatorio' %}
+                        <h3 class="consulta-pendiente__title">Consulta preventiva sugerida</h3>
+                        <p class="consulta-pendiente__lead">Han pasado más de {{ dias_recomendados_eval }} días desde tu última evaluación{% if dashboard_ultima_fmt %} ({{ dashboard_ultima_fmt }}){% endif %}. Si tus síntomas cambiaron o quieres actualizar tu historial, conviene repetir el cuestionario.</p>
+                        {% else %}
+                        <h3 class="consulta-pendiente__title">Sin consultas pendientes</h3>
+                        <p class="consulta-pendiente__lead">{% if dashboard_dias_desde_ultima is not none %}Tu última evaluación fue hace {{ dashboard_dias_desde_ultima }} día{% if dashboard_dias_desde_ultima != 1 %}s{% endif %}. {% endif %}Puedes repetir el cuestionario cuando lo necesites; como referencia orientativa, una pasada cada {{ dias_recomendados_eval }} días ayuda a mantener un seguimiento habitual.</p>
+                        {% endif %}
+                    </div>
+                    <div class="consulta-pendiente__actions">
+                        <a href="{{ url_for('evaluacion') }}" class="md-btn md-btn-primary md-btn-sm">
+                            {% if consulta_estado == 'al_dia' %}Nueva evaluación{% else %}Ir a evaluación{% endif %}
+                        </a>
+                        <a href="{{ url_for('historial') }}" class="md-btn md-btn-ghost md-btn-sm">Ver historial</a>
+                    </div>
+                </div>
+            </section>
+            {% endif %}
+
             <div class="hero sd-anim">
                 <div class="hero-inner">
                     <div class="hero-tag">✦ Sistema Experto Médico</div>
                     <h1 class="hero-title">Detecta síntomas<br class="hero-br">antes de que sea <em>tarde</em></h1>
                     <p class="hero-lead">Orientación médica preventiva basada en inteligencia artificial. Selecciona tus síntomas y obtén un análisis de riesgo en segundos.</p>
                     <div class="hero-cta">
-                        <a href="/evaluacion" class="boton">🩺 Iniciar evaluación</a>
-                        <a href="/historial" class="boton-secundario">Ver historial</a>
+                        <a href="{{ url_for('evaluacion') }}" class="boton">🩺 Nuevo diagnóstico</a>
+                        <a href="{{ url_for('historial') }}" class="boton-secundario">Mis diagnósticos</a>
                     </div>
                 </div>
             </div>
@@ -99,14 +197,14 @@
                 <div class="stat-card">
                     <div class="stat-icon blue">🦠</div>
                     <div class="stat-info">
-                        <div class="stat-value">8</div>
+                        <div class="stat-value">9</div>
                         <div class="stat-label">Enfermedades cubiertas</div>
                     </div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-icon green">🩻</div>
                     <div class="stat-info">
-                        <div class="stat-value">37</div>
+                        <div class="stat-value">42</div>
                         <div class="stat-label">Síntomas evaluados</div>
                     </div>
                 </div>
@@ -132,21 +230,21 @@
                     <div class="fc-icon">🧠</div>
                     <h3>Evaluación inteligente</h3>
                     <p>Nuestro motor de inferencia analiza tus síntomas y los compara contra nuestra base de conocimiento médico.</p>
-                    <a href="/evaluacion">Comenzar →</a>
+                    <a href="{{ url_for('evaluacion') }}">Comenzar →</a>
                 </div>
 
                 <div class="feature-card">
                     <div class="fc-icon">📊</div>
                     <h3>Historial completo</h3>
                     <p>Guarda y consulta todas tus evaluaciones anteriores con fecha, síntomas, puntaje y diagnóstico.</p>
-                    <a href="/historial">Ver historial →</a>
+                    <a href="{{ url_for('historial') }}">Ver historial →</a>
                 </div>
 
                 <div class="feature-card">
                     <div class="fc-icon">🎯</div>
                     <h3>Múltiples diagnósticos</h3>
                     <p>Además del diagnóstico principal, recibes una lista completa de enfermedades posibles ordenadas por probabilidad.</p>
-                    <a href="/evaluacion">Evaluar ahora →</a>
+                    <a href="{{ url_for('evaluacion') }}">Evaluar ahora →</a>
                 </div>
             </div>
 
@@ -154,14 +252,15 @@
             <div class="card">
                 <h3>Enfermedades en la base de conocimiento</h3>
                 <div class="disease-grid" style="margin-top: 14px;">
+                    <div class="disease-tag">🎀 Cáncer de mama</div>
                     <div class="disease-tag">🫀 Enf. del corazón</div>
                     <div class="disease-tag">🩸 Diabetes mellitus</div>
-                    <div class="disease-tag">🧬 Tumores malignos</div>
                     <div class="disease-tag">🫁 Influenza y neumonía</div>
-                    <div class="disease-tag">🫀 EPOC</div>
-                    <div class="disease-tag">🧠 Enf. cerebrovasculares</div>
-                    <div class="disease-tag">🫀 Insuficiencia renal</div>
                     <div class="disease-tag">🟡 Enf. del hígado</div>
+                    <div class="disease-tag">🧠 Enf. cerebrovasculares</div>
+                    <div class="disease-tag">🌬️ EPOC</div>
+                    <div class="disease-tag">💧 Insuficiencia renal</div>
+                    <div class="disease-tag">📈 Hipertensión arterial</div>
                 </div>
             </div>
 
@@ -172,7 +271,7 @@
                     <div class="como-paso">
                         <div class="como-paso__num">1️⃣</div>
                         <strong class="como-paso__titulo">Selecciona síntomas</strong>
-                        <p class="como-paso__txt">Elige de 37 síntomas predefinidos los que estás experimentando.</p>
+                        <p class="como-paso__txt">Elige de 42 síntomas predefinidos los que estás experimentando.</p>
                     </div>
                     <div class="como-paso">
                         <div class="como-paso__num">2️⃣</div>
@@ -206,15 +305,38 @@
 </div>
 <script>
 (function () {
-    const indexMore = document.getElementById('indexMore');
+    var KEY = 'meddetect_eval_draft_v1';
+    var MAX = 14 * 24 * 60 * 60 * 1000;
+    var el = document.getElementById('consultaBorrador');
+    if (!el) return;
+    try {
+        var raw = localStorage.getItem(KEY);
+        if (!raw) return;
+        var d = JSON.parse(raw);
+        if ((d.v !== 1 && d.v !== 2) || !Array.isArray(d.sintomas) || d.sintomas.length === 0) return;
+        if (Date.now() - d.ts > MAX) {
+            localStorage.removeItem(KEY);
+            return;
+        }
+        el.hidden = false;
+    } catch (e) {
+        try { localStorage.removeItem(KEY); } catch (err) {}
+    }
+})();
+</script>
+<script>
+(function () {
+    var indexMore = document.getElementById('indexMore');
     if (!indexMore) return;
-    const mq = window.matchMedia('(min-width: 993px)');
     function syncIndexMoreOpen() {
-        if (mq.matches) indexMore.setAttribute('open', '');
-        else indexMore.removeAttribute('open');
+        if (document.documentElement.getAttribute('data-sd-layout') !== 'compact') {
+            indexMore.setAttribute('open', '');
+        } else {
+            indexMore.removeAttribute('open');
+        }
     }
     syncIndexMoreOpen();
-    mq.addEventListener('change', syncIndexMoreOpen);
+    document.addEventListener('sd-layout-change', function () { syncIndexMoreOpen(); });
 })();
 
 </script>

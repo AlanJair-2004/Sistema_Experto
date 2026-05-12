@@ -1,6 +1,6 @@
 # app.py
 # ============================================================
-# Sistema Experto SaludDetect — Servidor Flask
+# Sistema Experto MedDetect — Servidor Flask
 # ------------------------------------------------------------
 # - Login y registro REAL contra PostgreSQL (sin modo invitado).
 # - Sesiones con Flask session.
@@ -20,6 +20,7 @@ from motor_experto import (
     evaluar_riesgo_chkt,
     SINTOMAS_UNIVERSALES,
     FACTORES_RIESGO_CAMA,
+    base_conocimiento,
 )
 from database import (
     crear_usuario,
@@ -28,7 +29,11 @@ from database import (
     guardar_evaluacion,
     obtener_historial,
     borrar_historial_usuario,
+    obtener_resumen_dashboard,
 )
+
+# Días sin evaluación tras los cuales mostramos “consulta preventiva pendiente”.
+DIAS_RECOMENDADOS_ENTRE_EVAL = 28
 
 
 # ============================================================
@@ -221,16 +226,66 @@ def logout():
     nombre = session.get("nombre", "")
     session.clear()
     flash(f"Hasta pronto{', ' + nombre if nombre else ''}.", "info")
-    return redirect(url_for("login"))
+    return redirect(url_for("landing"))
 
 
 # ============================================================
-# RUTAS PRINCIPALES (todas protegidas)
+# LANDING PÚBLICA (sin sesión)
+# ------------------------------------------------------------
+# "/" es la portada MedDetect para visitantes. Si ya hay sesión,
+# redirige al panel /inicio para no mostrar dos "homes".
 # ============================================================
 @app.route("/")
+def landing():
+    if "usuario_id" in session:
+        return redirect(url_for("inicio"))
+    return render_template("landing.html")
+
+
+# ============================================================
+# RUTAS PRINCIPALES (protegidas)
+# ============================================================
+@app.route("/inicio")
 @login_requerido
 def inicio():
-    return render_template("index.html", sintomas=SINTOMAS_UNIVERSALES)
+    uid = session["usuario_id"]
+    dashboard = obtener_resumen_dashboard(uid)
+    ultima = dashboard.get("ultima_fecha")
+    dias_desde = None
+    ultima_fmt = None
+    if ultima is not None:
+        if isinstance(ultima, datetime):
+            udt = ultima.date()
+        elif isinstance(ultima, date):
+            udt = ultima
+        else:
+            udt = ultima
+        dias_desde = (date.today() - udt).days
+        ultima_fmt = udt.strftime("%d/%m/%Y")
+
+    total_ev = int(dashboard.get("total_evaluaciones") or 0)
+    if total_ev == 0:
+        consulta_estado = "primera"
+    elif dias_desde is not None and dias_desde >= DIAS_RECOMENDADOS_ENTRE_EVAL:
+        consulta_estado = "recordatorio"
+    else:
+        consulta_estado = "al_dia"
+
+    motor_stats = {
+        "num_enfermedades": len(base_conocimiento),
+        "num_sintomas": len(SINTOMAS_UNIVERSALES),
+    }
+
+    return render_template(
+        "index.html",
+        sintomas=SINTOMAS_UNIVERSALES,
+        dashboard=dashboard,
+        dashboard_dias_desde_ultima=dias_desde,
+        dashboard_ultima_fmt=ultima_fmt,
+        consulta_estado=consulta_estado,
+        dias_recomendados_eval=DIAS_RECOMENDADOS_ENTRE_EVAL,
+        motor_stats=motor_stats,
+    )
 
 
 @app.route("/evaluacion")
@@ -341,14 +396,13 @@ def borrar_historial():
 
 
 # ============================================================
-# CHKT en Línea — Cuestionario de riesgo de CaMa (IMSS)
+# Módulo cáncer de mama — Guía + CHKT (F6)
+# Ruta canónica: /modulos/cancer-mama
+# /chkt redirige GET → canónica; POST sigue atendido en ambas URLs.
 # ============================================================
-@app.route("/chkt", methods=["GET", "POST"])
-@login_requerido
-def chkt():
+def _chkt_handle():
     if request.method == "POST":
         datos = request.get_json() or request.form
-        # Convertir checkboxes a bool
         respuestas = {
             "antecedente_familiar":   datos.get("antecedente_familiar")  in (True, "true", "on", "1"),
             "enfermedad_mama_previa": datos.get("enfermedad_mama_previa") in (True, "true", "on", "1"),
@@ -360,6 +414,33 @@ def chkt():
         return jsonify({"ok": True, "evaluacion": evaluacion})
 
     return render_template("chkt.html")
+
+
+@app.route("/modulos/cancer-mama", methods=["GET", "POST"])
+@login_requerido
+def modulos_cancer_mama():
+    return _chkt_handle()
+
+
+@app.route("/chkt", methods=["GET", "POST"])
+@login_requerido
+def chkt():
+    if request.method == "GET":
+        return redirect(url_for("modulos_cancer_mama"), code=301)
+    return _chkt_handle()
+
+
+# ============================================================
+# RUTA DE DESARROLLO — Styleguide del Design System
+# Solo disponible cuando la app corre en modo debug. No requiere
+# login. Muestra paleta, tipografía y componentes nuevos para
+# validar visualmente el rediseño antes de aplicarlo a producción.
+# ============================================================
+@app.route("/styleguide")
+def styleguide():
+    if not app.debug:
+        return render_template("404.html"), 404
+    return render_template("styleguide.html")
 
 
 # ============================================================

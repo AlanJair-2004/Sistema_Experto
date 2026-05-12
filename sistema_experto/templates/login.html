@@ -3,46 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SaludDetect — Iniciar sesión</title>
+    <title>MedDetect — Iniciar sesión</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <script src="{{ url_for('static', filename='ui.js') }}" defer></script>
 </head>
 <body class="login-page">
 
     <div class="login-left">
-        <div class="brand-login">
-            <div class="brand-name"><span class="brand-a">Salud</span><span class="brand-b">Detect</span></div>
-        </div>
-
-        <div class="left-content">
-            <h2 class="sd-anim">Detecta antes<br>de que sea <em>tarde</em></h2>
-            <p class="sd-anim">Sistema experto de orientación médica preventiva basado en lineamientos del IMSS. Analiza tus síntomas y obtén una evaluación de riesgo en segundos.</p>
-
-            <div class="feature-list">
-                <div class="feature-item sd-anim">
-                    <div class="feature-icon">🧠</div>
-                    <span>Motor de inferencia con base de conocimiento médica del IMSS</span>
-                </div>
-                <div class="feature-item sd-anim">
-                    <div class="feature-icon">🎀</div>
-                    <span>Detección temprana especializada en cáncer de mama (NOM-041)</span>
-                </div>
-                <div class="feature-item sd-anim">
-                    <div class="feature-icon">📊</div>
-                    <span>Historial completo de tus evaluaciones</span>
-                </div>
-            </div>
-        </div>
-
-        <div class="left-footer">
-            Solo orientación preventiva — no sustituye diagnóstico médico profesional.
-        </div>
-    </div>
-
-    <div class="login-right">
         <div class="login-box">
-            <h1 class="sd-anim">Bienvenido</h1>
-            <p class="subtitle sd-anim">Inicia sesión para acceder a tu panel</p>
+            <p class="sd-anim" style="margin:0 0 0.75rem;"><a href="{{ url_for('landing') }}" class="login-back-link">← Volver al sitio</a></p>
+            <h1 class="sd-anim">Iniciar sesión</h1>
+            <p class="subtitle sd-anim">Accede a tu panel de evaluación e historial.</p>
 
             {% with messages = get_flashed_messages(with_categories=true) %}
                 {% for category, msg in messages %}
@@ -92,6 +63,36 @@
         </div>
     </div>
 
+    <div class="login-right">
+        <div class="brand-login">
+            <div class="brand-name"><span class="brand-a">Med</span><span class="brand-b">Detect</span></div>
+        </div>
+
+        <div class="left-content">
+            <h2 class="sd-anim">Detección temprana para una mejor <em>prevención</em>.</h2>
+            <p class="sd-anim">Sistema experto de orientación médica preventiva basado en lineamientos del IMSS. Analiza tus síntomas y obtén una evaluación orientativa en segundos.</p>
+
+            <div class="feature-list">
+                <div class="feature-item sd-anim">
+                    <div class="feature-icon">🧠</div>
+                    <span>Motor de inferencia con base de conocimiento alineada al IMSS.</span>
+                </div>
+                <div class="feature-item sd-anim">
+                    <div class="feature-icon">🎀</div>
+                    <span>Módulo especializado de cáncer de mama (guía y CHKT).</span>
+                </div>
+                <div class="feature-item sd-anim">
+                    <div class="feature-icon">📊</div>
+                    <span>Historial privado de tus evaluaciones.</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="left-footer">
+            Solo orientación preventiva — no sustituye diagnóstico médico profesional.
+        </div>
+    </div>
+
 <script>
 const form    = document.getElementById('loginForm');
 const errBox  = document.getElementById('alertError');
@@ -130,7 +131,7 @@ form.addEventListener('submit', async (e) => {
 
         if (res.ok && data.ok) {
             if (window.SDUI) SDUI.toast('¡Bienvenido!', { type: 'success', duration: 1200 });
-            setTimeout(() => { window.location.href = data.redirect || '/'; }, 350);
+            setTimeout(() => { window.location.href = data.redirect || "{{ url_for('inicio') }}"; }, 350);
         } else {
             showError(data.error || 'Error al iniciar sesión.');
             btn.innerHTML = orig;

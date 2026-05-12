@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>404 — SaludDetect</title>
+    <title>404 — MedDetect</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
@@ -14,7 +14,7 @@
         <h1 class="page-404__title">Página no encontrada</h1>
         <p class="page-404__lead">La ruta a la que intentas acceder no existe o fue movida.</p>
         <div class="page-404__actions">
-            <a href="{{ url_for('inicio') if 'usuario_id' in session else url_for('login') }}" class="boton">🏠 Volver al inicio</a>
+            <a href="{{ url_for('inicio') if 'usuario_id' in session else url_for('landing') }}" class="boton">🏠 Volver al inicio</a>
             <a href="{{ url_for('evaluacion') if 'usuario_id' in session else url_for('login') }}" class="boton-secundario">🩺 Hacer una evaluación</a>
         </div>
     </div>

@@ -3,10 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Historial — SaludDetect</title>
-    <link rel="stylesheet" href="/static/style.css">
-    <script src="/static/nav-movil.js" defer></script>
-    <script src="/static/ui.js" defer></script>
+    <title>Historial — MedDetect</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='sd-layout-boot.js') }}"></script>
+    <script src="{{ url_for('static', filename='nav-movil.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='ui.js') }}" defer></script>
 </head>
 <body>
 
@@ -19,26 +20,31 @@
 <div class="layout">
 
     <div class="sidebar">
-        <div class="sidebar-brand"><span class="brand-a">Salud</span><span class="brand-b">Detect</span></div>
+        <a href="{{ url_for('inicio') }}" class="sidebar-brand" aria-label="MedDetect — Inicio">
+            <span class="brand-a">Med</span><span class="brand-b">Detect</span>
+        </a>
 
-        <nav class="sidebar-nav">
-            <a href="/">
+        <nav class="sidebar-nav" aria-label="Aplicación">
+            <a href="{{ url_for('inicio') }}">
                 <span class="nav-icon">🏠</span> Inicio
             </a>
-            <a href="/evaluacion">
-                <span class="nav-icon">🩺</span> Evaluación
+            <a href="{{ url_for('historial') }}" class="active">
+                <span class="nav-icon">📋</span> Mis diagnósticos
             </a>
-            <a href="/chkt">
-                <span class="nav-icon">🎀</span> CHKT (Mama)
+            <a href="{{ url_for('evaluacion') }}">
+                <span class="nav-icon">🩺</span> Nuevo diagnóstico
             </a>
-            <a href="/historial" class="active">
-                <span class="nav-icon">📋</span> Historial
+            <hr class="sidebar-nav-divider">
+            <p class="sidebar-nav-label" id="nav-label-esp">Módulo especializado</p>
+            <a href="{{ url_for('modulos_cancer_mama') }}" aria-describedby="nav-label-esp" title="Guía y CHKT · lineamientos IMSS">
+                <span class="nav-icon">🎀</span> Cáncer de mama
             </a>
         </nav>
 
         {% if usuario_actual %}
+        <div class="sidebar-bottom">
         <div class="user-card">
-            <div class="user-avatar">{{ nombre_actual[0]|upper }}</div>
+            <div class="user-avatar">{{ ((nombre_actual or 'Usuario')[0])|upper }}</div>
             <div class="user-info">
                 <div class="user-name">{{ nombre_actual }}</div>
                 <div class="user-role">
@@ -46,14 +52,22 @@
                 </div>
             </div>
         </div>
-        <a href="/logout" class="logout-link">
+        <div class="sidebar-footer">
+            <strong>Sistema experto</strong>
+            Herramienta de orientación preventiva; no sustituye el criterio médico profesional.
+        </div>
+        <a href="{{ url_for('logout') }}" class="logout-link">
             <span class="nav-icon">🚪</span> Cerrar sesión
         </a>
-        {% endif %}
-
-        <div class="sidebar-footer">
-            Solo orientación preventiva.<br>No sustituye diagnóstico médico.
         </div>
+        {% else %}
+        <div class="sidebar-bottom">
+        <div class="sidebar-footer">
+            <strong>Sistema experto</strong>
+            Herramienta de orientación preventiva; no sustituye el criterio médico profesional.
+        </div>
+        </div>
+        {% endif %}
     </div>
 
     <div class="main">
@@ -82,7 +96,7 @@
             <div class="empty-state sd-anim">
                 <div class="empty-icon">📭</div>
                 <p>No hay evaluaciones registradas todavía.</p>
-                <a href="/evaluacion" class="boton" style="margin-top: 14px;">🩺 Hacer mi primera evaluación</a>
+                <a href="{{ url_for('evaluacion') }}" class="boton" style="margin-top: 14px;">🩺 Hacer mi primera evaluación</a>
             </div>
             {% else %}
 
@@ -140,7 +154,7 @@
 
 </div>
 
-<a href="/evaluacion" class="fab" aria-label="Nueva evaluación">
+<a href="{{ url_for('evaluacion') }}" class="fab" aria-label="Nueva evaluación">
     🩺 Nueva
 </a>
 
@@ -162,7 +176,7 @@ if (btnBorrar) {
         btnBorrar.disabled = true;
 
         try {
-            const respuesta = await fetch("/borrar_historial", { method: "POST" });
+            const respuesta = await fetch("{{ url_for('borrar_historial') }}", { method: "POST" });
             const datos = await respuesta.json();
 
             if (respuesta.ok) {

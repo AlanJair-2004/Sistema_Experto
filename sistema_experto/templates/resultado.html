@@ -3,13 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Resultado — SaludDetect</title>
-    <link rel="stylesheet" href="/static/style.css">
-    <script src="/static/nav-movil.js" defer></script>
-    <script src="/static/ui.js" defer></script>
+    <title>Resultado — MedDetect</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='sd-layout-boot.js') }}"></script>
+    <script src="{{ url_for('static', filename='nav-movil.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='ui.js') }}" defer></script>
 </head>
-<body>
-    
+<body class="resultado-page">
+
 <button type="button" class="menu-toggle" id="menuToggle" aria-label="Abrir o cerrar menú">
     ☰
 </button>
@@ -18,28 +19,32 @@
 
 <div class="layout">
 
-    <!-- SIDEBAR -->
     <div class="sidebar">
-        <div class="sidebar-brand"><span class="brand-a">Salud</span><span class="brand-b">Detect</span></div>
-        <nav class="sidebar-nav">
-            <a href="/">
+        <a href="{{ url_for('inicio') }}" class="sidebar-brand" aria-label="MedDetect — Inicio">
+            <span class="brand-a">Med</span><span class="brand-b">Detect</span>
+        </a>
+
+        <nav class="sidebar-nav" aria-label="Aplicación">
+            <a href="{{ url_for('inicio') }}">
                 <span class="nav-icon">🏠</span> Inicio
             </a>
-            <!-- BUG 2 CORREGIDO: href="/evaluacion" en vez de "/" -->
-            <a href="/evaluacion">
-                <span class="nav-icon">🩺</span> Evaluación
+            <a href="{{ url_for('historial') }}">
+                <span class="nav-icon">📋</span> Mis diagnósticos
             </a>
-            <a href="/chkt">
-                <span class="nav-icon">🎀</span> CHKT (Mama)
+            <a href="{{ url_for('evaluacion') }}">
+                <span class="nav-icon">🩺</span> Nuevo diagnóstico
             </a>
-            <a href="/historial">
-                <span class="nav-icon">📋</span> Historial
+            <hr class="sidebar-nav-divider">
+            <p class="sidebar-nav-label" id="nav-label-esp">Módulo especializado</p>
+            <a href="{{ url_for('modulos_cancer_mama') }}" aria-describedby="nav-label-esp" title="Guía y CHKT · lineamientos IMSS">
+                <span class="nav-icon">🎀</span> Cáncer de mama
             </a>
         </nav>
 
         {% if usuario_actual %}
+        <div class="sidebar-bottom">
         <div class="user-card">
-            <div class="user-avatar">{{ nombre_actual[0]|upper }}</div>
+            <div class="user-avatar">{{ ((nombre_actual or 'Usuario')[0])|upper }}</div>
             <div class="user-info">
                 <div class="user-name">{{ nombre_actual }}</div>
                 <div class="user-role">
@@ -47,119 +52,157 @@
                 </div>
             </div>
         </div>
-        <a href="/logout" class="logout-link">
+        <div class="sidebar-footer">
+            <strong>Sistema experto</strong>
+            Herramienta de orientación preventiva; no sustituye el criterio médico profesional.
+        </div>
+        <a href="{{ url_for('logout') }}" class="logout-link">
             <span class="nav-icon">🚪</span> Cerrar sesión
         </a>
-        {% endif %}
-
-        <div class="sidebar-footer">
-            Solo orientación preventiva.<br>No sustituye diagnóstico médico.
         </div>
+        {% else %}
+        <div class="sidebar-bottom">
+        <div class="sidebar-footer">
+            <strong>Sistema experto</strong>
+            Herramienta de orientación preventiva; no sustituye el criterio médico profesional.
+        </div>
+        </div>
+        {% endif %}
     </div>
 
-    <!-- CONTENIDO -->
     <div class="main">
-        <div class="contenedor">
+        <div class="contenedor resultado-layout">
 
-            <h1 class="sd-anim">Resultado de evaluación</h1>
-            <p class="page-subtitle sd-anim">Análisis basado en los síntomas seleccionados.</p>
+            <header class="resultado-head sd-anim">
+                <p class="resultado-head__eyebrow">Evaluación completada</p>
+                <h1 class="resultado-head__title">Resultado del análisis</h1>
+                <p class="page-subtitle resultado-head__subtitle">El motor comparó tus síntomas con la base de conocimiento. Es orientación preventiva, no un diagnóstico clínico.</p>
+            </header>
 
-            <div class="resultado-hero sd-anim">
-                <h2>Enfermedad más probable</h2>
-                <div class="enfermedad-nombre">{{ resultado.enfermedad_evaluada }}</div>
-                <div class="resultado-badges">
-                    <span class="badge badge-puntaje">📊 {{ resultado.puntaje }}/{{ resultado.puntaje_maximo }} ({{ resultado.porcentaje }}%)</span>
-                    <span class="badge
-                        {% if resultado.nivel_riesgo == 'alto' %}badge-alto
-                        {% elif resultado.nivel_riesgo == 'moderado' %}badge-moderado
-                        {% else %}badge-bajo{% endif %}">
-                        {% if resultado.nivel_riesgo == 'alto' %}🔴
-                        {% elif resultado.nivel_riesgo == 'moderado' %}🟡
-                        {% else %}🟢{% endif %}
-                        Riesgo {{ resultado.nivel_riesgo }}
-                    </span>
-                    {% if resultado.edad_evaluada is defined and resultado.edad_evaluada is not none %}
-                    <span class="badge badge-puntaje" title="Edad considerada en el análisis">🎂 {{ resultado.edad_evaluada }} años</span>
-                    {% endif %}
-                    {% if resultado.bonus_edad %}
-                    <span class="badge badge-edad" title="Tu edad coincide con el rango de mayor prevalencia">📈 +{{ resultado.bonus_edad }} por edad</span>
-                    {% endif %}
-                    {% if resultado.fuente %}
-                    <span class="badge badge-puntaje" title="Fuente">📚 {{ resultado.fuente }}</span>
-                    {% endif %}
-                </div>
+            <section class="resultado-hero resultado-hero--v7 sd-anim" aria-labelledby="resultadoPrincipalLabel">
+                <div class="resultado-hero__inner">
+                    <p class="resultado-hero__kicker" id="resultadoPrincipalLabel">Enfermedad principal estimada</p>
+                    <h2 class="resultado-hero__title">{{ resultado.enfermedad_evaluada }}</h2>
 
-                <div class="puntaje-barra" aria-label="Nivel de puntaje">
-                    <div class="puntaje-barra__fill" id="puntajeFill" data-pct="{{ resultado.porcentaje }}"></div>
-                </div>
-                <div class="puntaje-meta">
-                    <span>Bajo</span>
-                    <span>Moderado</span>
-                    <span>Alto</span>
-                </div>
-            </div>
+                    <div class="resultado-hero__badges">
+                        <span class="md-pill {% if resultado.nivel_riesgo == 'alto' %}md-pill--danger{% elif resultado.nivel_riesgo == 'moderado' %}md-pill--warning{% else %}md-pill--success{% endif %} resultado-hero__risk-pill">
+                            {% if resultado.nivel_riesgo == 'alto' %}🔴{% elif resultado.nivel_riesgo == 'moderado' %}🟡{% else %}🟢{% endif %}
+                            Riesgo {{ resultado.nivel_riesgo }}
+                        </span>
+                        {% if resultado.fuente %}
+                        <span class="md-pill resultado-hero__meta-pill">📚 {{ resultado.fuente }}</span>
+                        {% endif %}
+                    </div>
 
-            <div class="grid resultado-dos-col sd-anim">
+                    <div class="resultado-metrics" role="list">
+                        <div class="resultado-metric-chip" role="listitem">
+                            <span class="resultado-metric-chip__val">{{ resultado.porcentaje }}%</span>
+                            <span class="resultado-metric-chip__lbl">Coincidencia</span>
+                            <span class="resultado-metric-chip__sub">{{ resultado.puntaje }}/{{ resultado.puntaje_maximo }} pts</span>
+                        </div>
+                        {% if resultado.edad_evaluada is defined and resultado.edad_evaluada is not none %}
+                        <div class="resultado-metric-chip" role="listitem">
+                            <span class="resultado-metric-chip__val">{{ resultado.edad_evaluada }}</span>
+                            <span class="resultado-metric-chip__lbl">Edad en análisis</span>
+                            <span class="resultado-metric-chip__sub">años</span>
+                        </div>
+                        {% endif %}
+                        {% if resultado.bonus_edad %}
+                        <div class="resultado-metric-chip" role="listitem">
+                            <span class="resultado-metric-chip__val">+{{ resultado.bonus_edad }}</span>
+                            <span class="resultado-metric-chip__lbl">Bonus epidemiología</span>
+                            <span class="resultado-metric-chip__sub">por edad</span>
+                        </div>
+                        {% endif %}
+                        {% if resultado.get('bonus_factores_riesgo') %}
+                        <div class="resultado-metric-chip" role="listitem">
+                            <span class="resultado-metric-chip__val">+{{ resultado.bonus_factores_riesgo }}</span>
+                            <span class="resultado-metric-chip__lbl">Factores mama</span>
+                            <span class="resultado-metric-chip__sub">opcional</span>
+                        </div>
+                        {% endif %}
+                    </div>
 
-                <div class="card">
-                    <h3>💊 Recomendación</h3>
-                    <p class="resultado-recomendacion">{{ resultado.recomendacion }}</p>
-                </div>
-
-                <div class="card">
-                    <h3>🩺 Síntomas que coincidieron</h3>
-                    <div class="sintomas-pill-wrap">
-                        {% for s in resultado.sintomas_coincidentes %}
-                        <span class="sintoma-pill">{{ s }}</span>
-                        {% endfor %}
+                    <div class="puntaje-barra puntaje-barra--v7" aria-label="Nivel de puntaje respecto al máximo">
+                        <div class="puntaje-barra__fill" id="puntajeFill" data-pct="{{ resultado.porcentaje }}"></div>
+                    </div>
+                    <div class="puntaje-meta puntaje-meta--v7">
+                        <span>Bajo</span>
+                        <span>Moderado</span>
+                        <span>Alto</span>
                     </div>
                 </div>
+            </section>
 
+            <div class="resultado-grid-pair sd-anim">
+                <article class="md-card resultado-card">
+                    <h3 class="resultado-card__h">💊 Recomendación</h3>
+                    <p class="resultado-card__prose">{{ resultado.recomendacion }}</p>
+                </article>
+
+                <article class="md-card resultado-card">
+                    <h3 class="resultado-card__h">🩺 Síntomas que coincidieron</h3>
+                    {% if resultado.sintomas_coincidentes %}
+                    <div class="resultado-sintoma-pills">
+                        {% for s in resultado.sintomas_coincidentes %}
+                        <span class="resultado-sintoma-pill">{{ s }}</span>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="resultado-card__muted">Ninguno listado aparte del puntaje global.</p>
+                    {% endif %}
+                </article>
             </div>
 
             {% if resultado.nota_edad %}
-            <div class="card edad-nota-card sd-anim">
-                <h3>🎂 Influencia de la edad</h3>
-                <p class="resultado-descripcion">{{ resultado.nota_edad }}</p>
-            </div>
+            <article class="md-card resultado-card resultado-card--accent sd-anim">
+                <h3 class="resultado-card__h">🎂 Influencia de la edad</h3>
+                <p class="resultado-card__prose">{{ resultado.nota_edad }}</p>
+            </article>
             {% endif %}
 
             {% if resultado.descripcion %}
-            <div class="card sd-anim">
-                <h3>ℹ️ ¿Qué es?</h3>
-                <p class="resultado-descripcion">{{ resultado.descripcion }}</p>
-            </div>
+            <article class="md-card resultado-card sd-anim">
+                <h3 class="resultado-card__h">ℹ️ ¿Qué es esta condición?</h3>
+                <p class="resultado-card__prose">{{ resultado.descripcion }}</p>
+            </article>
             {% endif %}
 
             {% if resultado.otras_enfermedades %}
-            <div class="card sd-anim">
-                <h3>🔎 Otras enfermedades posibles</h3>
-                <p class="otras-enf-hint">
-                    Ordenadas por probabilidad descendente.
-                </p>
-                <div class="grid-enfermedades">
+            <section class="resultado-otras sd-anim" aria-labelledby="otrasEnfTitle">
+                <h3 id="otrasEnfTitle" class="resultado-otras__title">🔎 Otras posibilidades</h3>
+                <p class="resultado-otras__hint">Ordenadas por puntaje (de mayor a menor). Cada una es una hipótesis orientativa.</p>
+                <ol class="resultado-otras-list">
                     {% for enf in resultado.otras_enfermedades %}
-                    <div class="card-enfermedad">
-                        <h4>{{ enf.enfermedad_evaluada }}</h4>
-                        <p><strong>{{ enf.puntaje }}/{{ enf.puntaje_maximo }}</strong> · {{ enf.porcentaje }}%</p>
-                        <p class="
-                            {% if enf.nivel_riesgo == 'alto' %}riesgo-alto
-                            {% elif enf.nivel_riesgo == 'moderado' %}riesgo-moderado
-                            {% else %}riesgo-bajo{% endif %}
-                        ">Riesgo {{ enf.nivel_riesgo }}</p>
-                    </div>
+                    <li class="resultado-otras-item {% if enf.nivel_riesgo == 'alto' %}resultado-otras-item--alto{% elif enf.nivel_riesgo == 'moderado' %}resultado-otras-item--mod{% else %}resultado-otras-item--bajo{% endif %}">
+                        <span class="resultado-otras-rank" aria-hidden="true">{{ loop.index }}</span>
+                        <div class="resultado-otras-body">
+                            <strong class="resultado-otras-name">{{ enf.enfermedad_evaluada }}</strong>
+                            <div class="resultado-otras-meta">
+                                <span>{{ enf.puntaje }}/{{ enf.puntaje_maximo }} · {{ enf.porcentaje }}%</span>
+                                <span class="resultado-otras-riesgo
+                                    {% if enf.nivel_riesgo == 'alto' %}resultado-otras-riesgo--alto
+                                    {% elif enf.nivel_riesgo == 'moderado' %}resultado-otras-riesgo--mod
+                                    {% else %}resultado-otras-riesgo--bajo{% endif %}">
+                                    {{ enf.nivel_riesgo }}
+                                </span>
+                            </div>
+                        </div>
+                    </li>
                     {% endfor %}
-                </div>
-            </div>
+                </ol>
+            </section>
             {% endif %}
 
-            <div class="advertencia sd-anim">
-                ⚠️ Este sistema no sustituye un diagnóstico médico profesional. Consulta siempre a un médico.
+            <div class="resultado-disclaimer sd-anim" role="note">
+                <span class="resultado-disclaimer__icon" aria-hidden="true">⚠️</span>
+                <p><strong>Aviso:</strong> este resultado no sustituye valoración médica ni estudios de imagen o laboratorio. Ante dolor intenso, fiebre persistente o empeoramiento, acude a urgencias.</p>
             </div>
 
-            <div class="acciones sd-anim">
-                <a href="/evaluacion" class="boton">🔄 Nueva evaluación</a>
-                <a href="/historial" class="boton-secundario">📋 Ver historial</a>
+            <div class="resultado-actions sd-anim">
+                <a href="{{ url_for('evaluacion') }}" class="md-btn md-btn-primary md-btn-lg">🔄 Nueva evaluación</a>
+                <a href="{{ url_for('historial') }}" class="md-btn md-btn-ghost md-btn-lg">📋 Ver historial</a>
+                <a href="{{ url_for('modulos_cancer_mama') }}" class="md-btn md-btn-pink-soft md-btn-lg">🎀 Módulo cáncer de mama</a>
             </div>
 
         </div>
@@ -167,7 +210,7 @@
 
 </div>
 
-<a href="/evaluacion" class="fab" aria-label="Nueva evaluación">
+<a href="{{ url_for('evaluacion') }}" class="fab" aria-label="Nueva evaluación">
     🔄 Nueva
 </a>
 
@@ -176,7 +219,7 @@
     const fill = document.getElementById('puntajeFill');
     if (!fill) return;
     const v = Math.max(0, Math.min(100, Number(fill.dataset.pct) || 0));
-    requestAnimationFrame(() => { fill.style.width = v + '%'; });
+    requestAnimationFrame(function () { fill.style.width = v + '%'; });
 })();
 </script>
 </body>

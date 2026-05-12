@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedDetect — Detección temprana para una mejor prevención</title>
+    <meta name="description" content="Sistema experto médico con base en lineamientos del IMSS. Orientación preventiva y evaluación de síntomas.">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="landing-page">
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="landing-flash-host">
+        {% for cat, msg in messages %}
+        <p class="landing-flash landing-flash--{{ cat }}">{{ msg }}</p>
+        {% endfor %}
+    </div>
+    {% endif %}
+{% endwith %}
+
+<header class="landing-header">
+    <a href="{{ url_for('landing') }}" class="landing-logo" aria-label="MedDetect inicio">
+        <span class="landing-logo__ribbon" aria-hidden="true">🎀</span>
+        <span>Med<span style="color:var(--primary)">Detect</span></span>
+    </a>
+
+    <nav class="landing-nav-desktop" aria-label="Principal">
+        <a href="{{ url_for('login') }}" class="md-btn md-btn-ghost md-btn-sm">Iniciar sesión</a>
+        <a href="{{ url_for('registro') }}" class="md-btn md-btn-primary md-btn-sm">Registrarse</a>
+    </nav>
+
+    <button type="button" class="landing-burger" id="landingBurger" aria-label="Abrir menú" aria-expanded="false">☰</button>
+</header>
+
+<div class="landing-drawer" id="landingDrawer" aria-hidden="true">
+    <div class="landing-drawer__backdrop" id="landingBackdrop"></div>
+    <div class="landing-drawer__panel" role="dialog" aria-label="Menú">
+        <a href="{{ url_for('login') }}" class="md-btn md-btn-primary" style="width:100%">Iniciar sesión</a>
+        <a href="{{ url_for('registro') }}" class="md-btn md-btn-ghost" style="width:100%">Registrarse</a>
+        <p class="md-text-sm md-text-muted" style="margin:0;text-align:center">
+            El diagnóstico de síntomas requiere cuenta gratuita.
+        </p>
+    </div>
+</div>
+
+<main class="landing-main">
+
+    <section class="landing-hero">
+        <div>
+            <span class="landing-hero__eyebrow">Sistema experto médico</span>
+            <h1 class="landing-hero__title">
+                Detección temprana para una <em>mejor prevención</em>
+            </h1>
+            <p class="landing-hero__lead">
+                Orientación preventiva basada en inteligencia artificial y
+                lineamientos oficiales del IMSS. Analiza tus síntomas y
+                recibe una evaluación orientativa en segundos.
+            </p>
+            <div class="landing-hero__ctas">
+                <a href="{{ url_for('registro') }}" class="md-btn md-btn-primary md-btn-lg">Comenzar evaluación</a>
+                <a href="{{ url_for('login') }}" class="md-btn md-btn-ghost md-btn-lg">Ya tengo cuenta</a>
+            </div>
+            <p class="landing-hero__note">
+                Solo orientación preventiva — no sustituye diagnóstico médico profesional.
+            </p>
+        </div>
+        <div class="landing-hero__visual">
+            <img src="{{ url_for('static', filename='img/meddetect-hero.svg') }}"
+                 alt="" width="440" height="348" loading="lazy">
+        </div>
+    </section>
+
+    <section class="landing-how" aria-labelledby="how-title">
+        <div class="landing-how__inner">
+            <h2 id="how-title" class="landing-how__title">¿Cómo funciona?</h2>
+            <p class="landing-how__subtitle">Tres pasos para orientarte sin reemplazar a tu médico.</p>
+            <div class="landing-steps">
+                <article class="landing-step">
+                    <div class="landing-step__icon" aria-hidden="true">💬</div>
+                    <h3>Responde preguntas</h3>
+                    <p>Selecciona tus síntomas y, si aplica, factores de riesgo para cáncer de mama (CHKT).</p>
+                </article>
+                <article class="landing-step">
+                    <div class="landing-step__icon" aria-hidden="true">🧠</div>
+                    <h3>Análisis inteligente</h3>
+                    <p>Nuestro motor compara tus respuestas con una base de conocimiento alineada al IMSS.</p>
+                </article>
+                <article class="landing-step">
+                    <div class="landing-step__icon" aria-hidden="true">🛡️</div>
+                    <h3>Obtén orientación</h3>
+                    <p>Recibes nivel de riesgo posible, recomendaciones y el registro en tu historial privado.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="landing-diseases" aria-labelledby="dis-title" id="enfermedades-detectar">
+        <h2 id="dis-title" class="landing-diseases__title">Enfermedades que podemos detectar</h2>
+        <p class="landing-diseases__subtitle">Seis categorías orientativas del motor experto; el módulo de cáncer de mama incluye además guía y cuestionario especializado.</p>
+        <div class="landing-disease-grid landing-disease-grid--pdf">
+            <span class="landing-disease-pill">🎀 Cáncer de mama</span>
+            <span class="landing-disease-pill">🩸 Diabetes</span>
+            <span class="landing-disease-pill">📈 Hipertensión</span>
+            <span class="landing-disease-pill">🫁 Enf. respiratorias</span>
+            <span class="landing-disease-pill">🫀 Enf. del corazón</span>
+            <a href="#how-title" class="landing-disease-pill landing-disease-pill--more">⋯ Y más enfermedades</a>
+        </div>
+    </section>
+
+    <section class="landing-bottom-cta" aria-labelledby="cta-title">
+        <h2 id="cta-title">¿Lista para empezar?</h2>
+        <p>Crea tu cuenta en unos segundos y accede al panel de evaluación y al historial de tus consultas.</p>
+        <a href="{{ url_for('registro') }}" class="md-btn md-btn-white md-btn-lg">Crear cuenta gratis</a>
+    </section>
+
+</main>
+
+<footer class="landing-footer">
+    <div class="landing-footer__inner">
+        <div>
+            <div class="landing-footer__brand">MedDetect</div>
+            <div class="landing-footer__copy">© 2026 · Orientación preventiva IMSS</div>
+        </div>
+        <div class="landing-footer__links">
+            {% if config.DEBUG %}
+            <a href="{{ url_for('styleguide') }}">Styleguide</a>
+            {% endif %}
+            <a href="#">Aviso de privacidad</a>
+            <a href="#">Términos</a>
+        </div>
+    </div>
+</footer>
+
+<script>
+(function () {
+    var d  = document.getElementById('landingDrawer');
+    var b  = document.getElementById('landingBurger');
+    var bk = document.getElementById('landingBackdrop');
+    if (!d || !b) return;
+    function open() {
+        d.classList.add('is-open');
+        b.setAttribute('aria-expanded', 'true');
+        d.setAttribute('aria-hidden', 'false');
+        document.documentElement.classList.add('drawer-open');
+    }
+    function close() {
+        d.classList.remove('is-open');
+        b.setAttribute('aria-expanded', 'false');
+        d.setAttribute('aria-hidden', 'true');
+        document.documentElement.classList.remove('drawer-open');
+    }
+    b.addEventListener('click', function () {
+        if (d.classList.contains('is-open')) close(); else open();
+    });
+    if (bk) bk.addEventListener('click', close);
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') close();
+    });
+})();
+</script>
+</body>
+</html>

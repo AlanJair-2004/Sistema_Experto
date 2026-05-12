@@ -3,44 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SaludDetect — Crear cuenta</title>
+    <title>MedDetect — Crear cuenta</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <script src="{{ url_for('static', filename='ui.js') }}" defer></script>
 </head>
 <body class="login-page">
 
     <div class="login-left">
-        <div class="brand-login">
-            <div class="brand-name"><span class="brand-a">Salud</span><span class="brand-b">Detect</span></div>
-        </div>
-
-        <div class="left-content">
-            <h2 class="sd-anim">Crea tu cuenta y<br>cuida tu <em>salud</em></h2>
-            <p class="sd-anim">Tu información es privada. Solo tú puedes ver tus evaluaciones y tu historial. Protegemos tus datos: contraseñas hasheadas y sesiones seguras.</p>
-
-            <div class="feature-list">
-                <div class="feature-item sd-anim">
-                    <div class="feature-icon">🔒</div>
-                    <span>Contraseñas hasheadas con PBKDF2 (Werkzeug)</span>
-                </div>
-                <div class="feature-item sd-anim">
-                    <div class="feature-icon">📈</div>
-                    <span>Cada usuario ve solo su propio historial</span>
-                </div>
-                <div class="feature-item sd-anim">
-                    <div class="feature-icon">⚡</div>
-                    <span>Acceso inmediato tras registrarte</span>
-                </div>
-            </div>
-        </div>
-
-        <div class="left-footer">
-            Al registrarte aceptas que esta plataforma es solo de orientación preventiva.
-        </div>
-    </div>
-
-    <div class="login-right">
         <div class="login-box login-box--wide">
+            <p class="sd-anim" style="margin:0 0 0.75rem;"><a href="{{ url_for('landing') }}" class="login-back-link">← Volver al sitio</a></p>
             <h1 class="sd-anim">Crear cuenta</h1>
             <p class="subtitle sd-anim">Completa el formulario para empezar.</p>
 
@@ -114,6 +85,36 @@
         </div>
     </div>
 
+    <div class="login-right">
+        <div class="brand-login">
+            <div class="brand-name"><span class="brand-a">Med</span><span class="brand-b">Detect</span></div>
+        </div>
+
+        <div class="left-content">
+            <h2 class="sd-anim">Detección temprana para una mejor <em>prevención</em>.</h2>
+            <p class="sd-anim">Tu información es privada: solo tú ves tus evaluaciones e historial. Contraseñas protegidas y sesiones seguras.</p>
+
+            <div class="feature-list">
+                <div class="feature-item sd-anim">
+                    <div class="feature-icon">🔒</div>
+                    <span>Cuentas con contraseña protegida (hash seguro).</span>
+                </div>
+                <div class="feature-item sd-anim">
+                    <div class="feature-icon">📈</div>
+                    <span>Cada usuario accede únicamente a su propio historial.</span>
+                </div>
+                <div class="feature-item sd-anim">
+                    <div class="feature-icon">⚡</div>
+                    <span>Acceso inmediato al terminar el registro.</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="left-footer">
+            Al registrarte aceptas que esta plataforma es solo de orientación preventiva.
+        </div>
+    </div>
+
 <script>
 const form    = document.getElementById('registroForm');
 const errBox  = document.getElementById('alertError');
@@ -165,7 +166,7 @@ form.addEventListener('submit', async (e) => {
 
         if (res.ok && data.ok) {
             if (window.SDUI) SDUI.toast('¡Cuenta creada! Redirigiendo…', { type: 'success', duration: 1200 });
-            setTimeout(() => { window.location.href = data.redirect || '/'; }, 600);
+            setTimeout(() => { window.location.href = data.redirect || "{{ url_for('inicio') }}"; }, 600);
             return;
         }
 

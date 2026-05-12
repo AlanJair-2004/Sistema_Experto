@@ -3,10 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Evaluación — SaludDetect</title>
-    <link rel="stylesheet" href="/static/style.css">
-    <script src="/static/nav-movil.js" defer></script>
-    <script src="/static/ui.js" defer></script>
+    <title>Nuevo diagnóstico — MedDetect</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='sd-layout-boot.js') }}"></script>
+    <script src="{{ url_for('static', filename='nav-movil.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='ui.js') }}" defer></script>
 </head>
 <body>
 
@@ -20,26 +21,31 @@
 
     <!-- SIDEBAR -->
     <div class="sidebar">
-        <div class="sidebar-brand"><span class="brand-a">Salud</span><span class="brand-b">Detect</span></div>
-        <nav class="sidebar-nav">
-            <a href="/">
+        <a href="{{ url_for('inicio') }}" class="sidebar-brand" aria-label="MedDetect — Inicio">
+            <span class="brand-a">Med</span><span class="brand-b">Detect</span>
+        </a>
+
+        <nav class="sidebar-nav" aria-label="Aplicación">
+            <a href="{{ url_for('inicio') }}">
                 <span class="nav-icon">🏠</span> Inicio
             </a>
-            <!-- BUG 2 CORREGIDO: href="/evaluacion" en vez de "/" -->
-            <a href="/evaluacion" class="active">
-                <span class="nav-icon">🩺</span> Evaluación
+            <a href="{{ url_for('historial') }}">
+                <span class="nav-icon">📋</span> Mis diagnósticos
             </a>
-            <a href="/chkt">
-                <span class="nav-icon">🎀</span> CHKT (Mama)
+            <a href="{{ url_for('evaluacion') }}" class="active">
+                <span class="nav-icon">🩺</span> Nuevo diagnóstico
             </a>
-            <a href="/historial">
-                <span class="nav-icon">📋</span> Historial
+            <hr class="sidebar-nav-divider">
+            <p class="sidebar-nav-label" id="nav-label-esp">Módulo especializado</p>
+            <a href="{{ url_for('modulos_cancer_mama') }}" aria-describedby="nav-label-esp" title="Guía y CHKT · lineamientos IMSS">
+                <span class="nav-icon">🎀</span> Cáncer de mama
             </a>
         </nav>
 
         {% if usuario_actual %}
+        <div class="sidebar-bottom">
         <div class="user-card">
-            <div class="user-avatar">{{ nombre_actual[0]|upper }}</div>
+            <div class="user-avatar">{{ ((nombre_actual or 'Usuario')[0])|upper }}</div>
             <div class="user-info">
                 <div class="user-name">{{ nombre_actual }}</div>
                 <div class="user-role">
@@ -47,27 +53,46 @@
                 </div>
             </div>
         </div>
-        <a href="/logout" class="logout-link">
+        <div class="sidebar-footer">
+            <strong>Sistema experto</strong>
+            Herramienta de orientación preventiva; no sustituye el criterio médico profesional.
+        </div>
+        <a href="{{ url_for('logout') }}" class="logout-link">
             <span class="nav-icon">🚪</span> Cerrar sesión
         </a>
-        {% endif %}
-
-        <div class="sidebar-footer">
-            Solo orientación preventiva.<br>No sustituye diagnóstico médico.
         </div>
+        {% else %}
+        <div class="sidebar-bottom">
+        <div class="sidebar-footer">
+            <strong>Sistema experto</strong>
+            Herramienta de orientación preventiva; no sustituye el criterio médico profesional.
+        </div>
+        </div>
+        {% endif %}
     </div>
 
     <!-- CONTENIDO -->
     <div class="main">
         <div class="contenedor">
 
-            <h1 class="sd-anim">Evaluación de síntomas</h1>
-            <p class="page-subtitle sd-anim">Selecciona todos los síntomas que estás presentando y presiona <strong>Analizar</strong>.</p>
+            <h1 class="sd-anim">Diagnóstico de síntomas</h1>
+            <p class="page-subtitle sd-anim">Flujo en cuatro pasos (como en el prototipo): datos básicos, cuestionario, factores opcionales y revisión antes de analizar.</p>
 
             <form id="formularioSintomas">
 
                 {% set edad_default = edad_inicial if edad_inicial is not none else 25 %}
-                <div class="card edad-card sd-anim">
+
+                <div class="eval-wizard" id="evalWizard">
+
+                    <ol class="eval-stepper" role="list" aria-label="Pasos del cuestionario">
+                        <li class="eval-stepper__item is-active" data-stepper="1"><span class="eval-stepper__num" aria-hidden="true">1</span> Edad</li>
+                        <li class="eval-stepper__item" data-stepper="2"><span class="eval-stepper__num" aria-hidden="true">2</span> Síntomas</li>
+                        <li class="eval-stepper__item" data-stepper="3"><span class="eval-stepper__num" aria-hidden="true">3</span> Factores</li>
+                        <li class="eval-stepper__item" data-stepper="4"><span class="eval-stepper__num" aria-hidden="true">4</span> Revisión</li>
+                    </ol>
+
+                    <div class="eval-step" data-step="1" id="wizardStep1">
+                        <div class="card edad-card sd-anim">
                     <div class="edad-numero">
                         <span id="edadTexto">{{ edad_default }}</span>
                         <small>años</small>
@@ -94,8 +119,13 @@
                             ℹ️ Tu edad ajusta la probabilidad de cada enfermedad según el rango epidemiológico de mayor prevalencia.
                         {% endif %}
                     </p>
-                </div>
+                        </div>
+                        <div class="eval-wizard-nav">
+                            <button type="button" class="boton eval-wizard-nav__push" id="wizardNext1">Siguiente</button>
+                        </div>
+                    </div>
 
+                    <div class="eval-step" data-step="2" id="wizardStep2" hidden>
                 <div class="card sd-anim">
                     <div class="sintomas-head">
                         <div>
@@ -132,19 +162,24 @@
                     </div>
 
                     <p class="sintomas-revisado" id="sintomasRevisado" hidden>
-                        ✅ Has revisado todos los síntomas. Si quieres ver alguno otra vez, pulsa "Anteriores" o "Ver todos".
+                        ✅ Has revisado todos los síntomas. Continúa al siguiente paso cuando estés listo.
                     </p>
                 </div>
+                        <div class="eval-wizard-nav">
+                            <button type="button" class="boton-secundario" id="wizardPrev2">Anterior</button>
+                            <button type="button" class="boton eval-wizard-nav__push" id="wizardNext2">Siguiente</button>
+                        </div>
+                    </div>
 
+                    <div class="eval-step" data-step="3" id="wizardStep3" hidden>
                 {% if factores %}
-                <details class="card factores-card sd-anim">
-                    <summary class="factores-summary">
+                <div class="card factores-card sd-anim wizard-factores-card">
+                    <div class="factores-summary factores-summary--static">
                         <span class="factores-summary__title">
                             🎀 Factores de riesgo para cáncer de mama (opcional)
                         </span>
-                        <span class="factores-summary__hint">Marca los que apliquen para una evaluación más precisa</span>
-                        <span class="index-more__chevron" aria-hidden="true">▼</span>
-                    </summary>
+                        <span class="factores-summary__hint">Puedes dejarlo en blanco si no aplica</span>
+                    </div>
 
                     <div class="duo-grid factores-grid">
                         {% for clave, nombre in factores.items() %}
@@ -157,13 +192,44 @@
                         </label>
                         {% endfor %}
                     </div>
-                </details>
+                </div>
+                {% else %}
+                <div class="card sd-anim">
+                    <p class="edad-hint" style="margin:0">No hay factores adicionales en este cuestionario. Puedes pasar al siguiente paso.</p>
+                </div>
                 {% endif %}
+                        <div class="eval-wizard-nav">
+                            <button type="button" class="boton-secundario" id="wizardPrev3">Anterior</button>
+                            <button type="button" class="boton eval-wizard-nav__push" id="wizardNext3">Siguiente</button>
+                        </div>
+                    </div>
 
-                <div class="evaluar-btn-wrap sd-anim">
-                    <button type="submit" id="btnEvaluar">
+                    <div class="eval-step" data-step="4" id="wizardStep4" hidden>
+                        <div class="card sd-anim eval-resumen-card">
+                            <h2 class="card-title">Revisa y confirma</h2>
+                            <p class="page-subtitle" style="margin-top:4px;font-size:14px;line-height:1.5">Comprueba los datos. Luego ejecuta el análisis: mismo servidor y mismos criterios que el formulario anterior.</p>
+
+                            <div class="eval-resumen-block">
+                                <h3 class="eval-resumen-block__title">Edad considerada</h3>
+                                <p id="resumenEdad" class="eval-resumen-block__body">—</p>
+                            </div>
+                            <div class="eval-resumen-block">
+                                <h3 class="eval-resumen-block__title">Síntomas marcados</h3>
+                                <ul id="resumenSintomas" class="eval-resumen-list"></ul>
+                            </div>
+                            <div class="eval-resumen-block">
+                                <h3 class="eval-resumen-block__title">Factores de riesgo (mama)</h3>
+                                <ul id="resumenFactores" class="eval-resumen-list"></ul>
+                            </div>
+                        </div>
+                        <div class="eval-wizard-nav">
+                            <button type="button" class="boton-secundario" id="wizardPrev4">Anterior</button>
+                    <button type="submit" class="boton eval-wizard-nav__push" id="btnEvaluar">
                         <span class="btn-label">🔍 Analizar síntomas</span>
                     </button>
+                        </div>
+                    </div>
+
                 </div>
 
             </form>
@@ -178,6 +244,8 @@
    PAGINACIÓN DE SÍNTOMAS — 4 a la vez
    ========================================================== */
 const VISIBLES_POR_GRUPO = 4;
+const DRAFT_KEY = 'meddetect_eval_draft_v1';
+const DRAFT_MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
 
 const lista        = document.getElementById('listaSintomas');
 const todasCards   = Array.from(lista.querySelectorAll('.duo-card'));
@@ -189,7 +257,81 @@ const btnVerTodos  = document.getElementById('btnVerTodos');
 const paginacion   = document.getElementById('sintomasPaginacion');
 const pagInfo      = document.getElementById('sintomasPagInfo');
 const msgRevisado  = document.getElementById('sintomasRevisado');
+const evalWizard   = document.getElementById('evalWizard');
+let currentStep    = 1;
+const WIZARD_STEPS = 4;
 
+function goToStep(step) {
+    if (!evalWizard || step < 1 || step > WIZARD_STEPS) return;
+    currentStep = step;
+    evalWizard.querySelectorAll('.eval-step').forEach((el) => {
+        const s = parseInt(el.dataset.step, 10);
+        el.hidden = s !== step;
+    });
+    document.querySelectorAll('.eval-stepper__item').forEach((li) => {
+        const s = parseInt(li.dataset.stepper, 10);
+        li.classList.toggle('is-active', s === step);
+        li.classList.toggle('is-done', s < step);
+    });
+    if (step === 4) refreshResumen();
+    persistDraft();
+    evalWizard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function refreshResumen() {
+    const edad = Number(document.getElementById('edadRange').value);
+    const elEdad = document.getElementById('resumenEdad');
+    const ulS = document.getElementById('resumenSintomas');
+    const ulF = document.getElementById('resumenFactores');
+    if (elEdad) elEdad.textContent = `${edad} años`;
+    if (!ulS || !ulF) return;
+    ulS.innerHTML = '';
+    document.querySelectorAll('#listaSintomas input:checked').forEach((cb) => {
+        const label = cb.closest('.duo-card');
+        const txt = label ? label.querySelector('.duo-texto') : null;
+        const li = document.createElement('li');
+        li.textContent = txt ? txt.textContent.trim() : cb.value;
+        ulS.appendChild(li);
+    });
+    ulF.innerHTML = '';
+    const fac = document.querySelectorAll('input[name="factor"]:checked');
+    if (fac.length === 0) {
+        const li = document.createElement('li');
+        li.className = 'eval-resumen-empty';
+        li.textContent = 'Ninguno marcado';
+        ulF.appendChild(li);
+    } else {
+        fac.forEach((cb) => {
+            const label = cb.closest('.duo-card');
+            const txt = label ? label.querySelector('.duo-texto') : null;
+            const li = document.createElement('li');
+            li.textContent = txt ? txt.textContent.trim() : cb.value;
+            ulF.appendChild(li);
+        });
+    }
+}
+
+let draftTimer = null;
+function persistDraft() {
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(function () {
+        const sintomas = Array.from(document.querySelectorAll('#listaSintomas input:checked')).map(function (cb) { return cb.value; });
+        const factores = Array.from(document.querySelectorAll('input[name="factor"]:checked')).map(function (cb) { return cb.value; });
+        const edad = Number(document.getElementById('edadRange').value);
+        if (sintomas.length === 0) {
+            localStorage.removeItem(DRAFT_KEY);
+            return;
+        }
+        localStorage.setItem(DRAFT_KEY, JSON.stringify({
+            v: 2,
+            sintomas: sintomas,
+            factores: factores,
+            edad: edad,
+            step: currentStep,
+            ts: Date.now(),
+        }));
+    }, 450);
+}
 let modoPaginado = true;
 let grupoOffset  = 0;   // múltiplo de VISIBLES_POR_GRUPO
 
@@ -220,7 +362,7 @@ function renderVisibles(animarEntrada = false) {
 
     if (noSel.length === 0) {
         msgRevisado.hidden = false;
-        msgRevisado.textContent = '🎉 Has marcado o revisado todos los síntomas. Pulsa Analizar.';
+        msgRevisado.textContent = '🎉 Has marcado o revisado todos los síntomas. Continúa al paso de revisión con el botón Siguiente.';
         pagInfo.textContent = `${todasCards.length} de ${todasCards.length} revisados`;
         btnAnteriores.disabled = grupoOffset === 0;
         btnSiguientes.disabled = true;
@@ -253,6 +395,7 @@ lista.addEventListener('change', () => {
     setTimeout(() => counterWrap.classList.remove('is-bump'), 220);
 
     if (modoPaginado) renderVisibles(true);
+    persistDraft();
 });
 
 btnAnteriores.addEventListener('click', () => {
@@ -274,12 +417,32 @@ btnVerTodos.addEventListener('click', () => {
     renderVisibles(true);
 });
 
-renderVisibles();
+document.getElementById('formularioSintomas').addEventListener('change', (e) => {
+    if (e.target.matches && e.target.matches('input[name="factor"]')) persistDraft();
+});
+
+document.getElementById('wizardNext1').addEventListener('click', () => goToStep(2));
+document.getElementById('wizardPrev2').addEventListener('click', () => goToStep(1));
+document.getElementById('wizardNext2').addEventListener('click', () => {
+    const n = document.querySelectorAll('#listaSintomas input:checked').length;
+    if (n === 0) {
+        SDUI.toast('Selecciona al menos un síntoma para continuar.', { type: 'warning' });
+        return;
+    }
+    goToStep(3);
+});
+document.getElementById('wizardPrev3').addEventListener('click', () => goToStep(2));
+document.getElementById('wizardNext3').addEventListener('click', () => goToStep(4));
+document.getElementById('wizardPrev4').addEventListener('click', () => goToStep(3));
 
 /* ---- Submit con spinner real + toasts ---- */
 document.getElementById('formularioSintomas').addEventListener('submit', async function (event) {
     event.preventDefault();
 
+    if (currentStep !== 4) {
+        SDUI.toast('Completa los pasos hasta la revisión antes de analizar.', { type: 'warning' });
+        return;
+    }
     const seleccionados = Array.from(
         document.querySelectorAll('#listaSintomas input:checked')
     ).map(cb => cb.value);
@@ -301,7 +464,7 @@ document.getElementById('formularioSintomas').addEventListener('submit', async f
     const edadActual = Number(document.getElementById('edadRange').value);
 
     try {
-        const respuesta = await fetch('/evaluar', {
+        const respuesta = await fetch("{{ url_for('evaluar') }}", {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -313,7 +476,14 @@ document.getElementById('formularioSintomas').addEventListener('submit', async f
         const datos = await respuesta.json();
 
         if (datos.ok) {
-            window.location.href = '/resultado';
+            localStorage.removeItem(DRAFT_KEY);
+            if (datos.vacio) {
+                SDUI.toast('Ninguna enfermedad de la base coincide con esa combinación. Prueba otros síntomas o acude a valoración médica.', { type: 'info', duration: 4200 });
+                btn.innerHTML = orig;
+                btn.disabled = false;
+                return;
+            }
+            window.location.href = "{{ url_for('resultado') }}";
         } else {
             SDUI.toast(datos.error || 'No se pudo evaluar.', { type: 'error' });
             btn.innerHTML = orig;
@@ -348,9 +518,46 @@ function actualizarSlider() {
 }
 
 slider.addEventListener('input',  () => { actualizarSlider(); sliderWrap.classList.add('is-active'); });
-slider.addEventListener('change', () => sliderWrap.classList.remove('is-active'));
+slider.addEventListener('change', () => { sliderWrap.classList.remove('is-active'); persistDraft(); });
 window.addEventListener('resize', actualizarSlider);
 actualizarSlider();
+
+function tryRestoreDraft() {
+    try {
+        const raw = localStorage.getItem(DRAFT_KEY);
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        if ((d.v !== 1 && d.v !== 2) || !Array.isArray(d.sintomas) || d.sintomas.length === 0) return;
+        if (Date.now() - d.ts > DRAFT_MAX_AGE_MS) {
+            localStorage.removeItem(DRAFT_KEY);
+            return;
+        }
+        d.sintomas.forEach((val) => {
+            const cb = Array.from(lista.querySelectorAll('input[type="checkbox"]')).find(
+                (i) => i.value === val && lista.contains(i)
+            );
+            if (cb) cb.checked = true;
+        });
+        document.querySelectorAll('input[name="factor"]').forEach((cb) => {
+            cb.checked = (d.factores || []).indexOf(cb.value) !== -1;
+        });
+        if (Number.isFinite(d.edad) && d.edad >= 1 && d.edad <= 100) {
+            slider.value = String(Math.round(d.edad));
+        }
+        const total = todasCards.filter((c) => c.querySelector('input').checked).length;
+        counter.textContent = total;
+        actualizarSlider();
+        if (window.SDUI) {
+            SDUI.toast('Se recuperó tu borrador en este navegador.', { type: 'info', duration: 2800 });
+        }
+        const restoredStep = (Number.isFinite(d.step) && d.step >= 1 && d.step <= 4) ? d.step : 2;
+        goToStep(restoredStep);
+    } catch (e) {
+        localStorage.removeItem(DRAFT_KEY);
+    }
+}
+tryRestoreDraft();
+renderVisibles();
 </script>
 
 </body>

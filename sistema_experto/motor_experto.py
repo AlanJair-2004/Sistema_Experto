@@ -43,6 +43,9 @@ SINTOMAS_UNIVERSALES = {
     "palpitaciones":       "Palpitaciones",
     "edema":               "Edema (hinchazón) en piernas / pies",
     "presion_alta":        "Presión arterial alta",
+    "mareo":               "Mareo o aturdimiento",
+    "epistaxis":           "Sangrado nasal (epistaxis)",
+    "zumbido_oidos":       "Zumbido de oídos (acúfenos)",
 
     # --- Digestivos ---
     "nauseas":             "Náuseas o vómito",
@@ -388,6 +391,50 @@ base_conocimiento = {
             "edad_min_relevante": 35,
             "nota_pico":          "La función renal disminuye fisiológicamente y la ERC es más prevalente >60 años.",
             "nota_baja":          "En jóvenes considere causas glomerulares, congénitas o autoinmunes.",
+        },
+    },
+
+    # --------------------------------------------------------
+    # HIPERTENSIÓN ARTERIAL (IMSS Tomo XI ENT 2024)
+    # La HAS es asintomática la mayoría del tiempo ("asesino
+    # silencioso"); cuando hay síntomas suelen indicar cifras
+    # ya elevadas o crisis hipertensiva. Por eso los pesos
+    # cardinales (3) son los del cuadro de crisis: cefalea +
+    # presion_alta auto-reportada por el paciente.
+    # --------------------------------------------------------
+    "Hipertensión arterial": {
+        "sintomas": {
+            "presion_alta":   3,
+            "dolor_cabeza":   3,
+            "vision_borrosa": 2,
+            "mareo":          2,
+            "zumbido_oidos":  2,
+            "epistaxis":      1,
+            "palpitaciones":  1,
+            "nauseas":        1,
+            "fatiga":         1,
+        },
+        "descripcion": (
+            "La hipertensión arterial sistémica (HAS) es una de las "
+            "principales causas de enfermedad cardiovascular, renal y "
+            "cerebrovascular en México. Suele ser asintomática durante "
+            "años; cuando produce síntomas (cefalea intensa, visión "
+            "borrosa, mareo) es porque ha llegado a cifras elevadas o "
+            "a una crisis hipertensiva."
+        ),
+        "recomendacion": (
+            "Mídase la presión arterial en su Unidad de Medicina "
+            "Familiar. El diagnóstico requiere ≥140/90 mmHg en al "
+            "menos 2 mediciones separadas. Si la presión está "
+            "≥180/120 mmHg con cefalea intensa, visión borrosa o "
+            "dolor torácico, acuda a Urgencias (crisis hipertensiva)."
+        ),
+        "fuente": "Tomo XI IMSS 2024",
+        "epidemiologia": {
+            "edad_pico":         (40, 80),
+            "edad_min_relevante": 18,
+            "nota_pico":          "La prevalencia de HTA aumenta con la edad; más del 60% de los adultos mayores de 60 años en México son hipertensos.",
+            "nota_baja":          "En menores de 18 años la HTA suele ser secundaria (renal, endocrina); requiere estudio especializado.",
         },
     },
 }
